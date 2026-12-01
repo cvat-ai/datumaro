@@ -1,5 +1,5 @@
 # Copyright (C) 2019-2024 Intel Corporation
-# Copyright (C) 2023 CVAT.ai Corporation
+# Copyright (C) 2023-2026 CVAT.ai Corporation
 #
 # SPDX-License-Identifier: MIT§
 from __future__ import annotations
@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable, Dict, Iterable, Iterator, Optional, Tuple, Union
 
 import numpy as np
+from PIL import UnidentifiedImageError
 
 from datumaro.components.crypter import NULL_CRYPTER, Crypter
 from datumaro.components.errors import DatumaroError
@@ -35,16 +36,16 @@ class ImageBackend(Enum):
 
 
 IMAGE_BACKEND: ContextVar[ImageBackend] = ContextVar("IMAGE_BACKEND")
-_image_loading_errors = (FileNotFoundError,)
+
+# Errors meaning that an image could not be read. Both backends raise
+# UnidentifiedImageError for data they cannot decode, so this is backend-independent.
+_image_loading_errors = (FileNotFoundError, UnidentifiedImageError)
 try:
     import cv2
 
     IMAGE_BACKEND.set(ImageBackend.cv2)
 except ModuleNotFoundError:
-    import PIL
-
     IMAGE_BACKEND.set(ImageBackend.PIL)
-    _image_loading_errors = (*_image_loading_errors, PIL.UnidentifiedImageError)
 
 from datumaro.util.image_cache import ImageCache
 from datumaro.util.os_util import SPECIAL_MACOS_FOLDERS, find_files, walk
@@ -71,19 +72,26 @@ class ImageColorChannel(Enum):
         """Convert image color channel for OpenCV image (np.ndarray)."""
         image_buffer = np.frombuffer(image_bytes, dtype=dtype)
 
+        def imdecode(flags: int) -> np.ndarray:
+            img = cv2.imdecode(image_buffer, flags)
+            if img is None:
+                # Unlike PIL, OpenCV returns None instead of raising an error
+                # if the data can't be decoded. Raise the same error as PIL does.
+                raise UnidentifiedImageError("cannot identify image data")
+            return img
+
         # OpenCV 4.11 added the new imread flag, so we will use it if available
         IMREAD_COLOR_RGB = getattr(cv2, "IMREAD_COLOR_RGB", 0)
 
         if self == ImageColorChannel.UNCHANGED:
-            return cv2.imdecode(
-                image_buffer,
+            return imdecode(
                 cv2.IMREAD_UNCHANGED ^ cv2.IMREAD_IGNORE_ORIENTATION ^ IMREAD_COLOR_RGB,
             )
 
         if IMREAD_COLOR_RGB and self == ImageColorChannel.COLOR_RGB:
-            return cv2.imdecode(image_buffer, IMREAD_COLOR_RGB)
+            return imdecode(IMREAD_COLOR_RGB)
 
-        img = cv2.imdecode(image_buffer, cv2.IMREAD_COLOR)
+        img = imdecode(cv2.IMREAD_COLOR)
 
         if self == ImageColorChannel.COLOR_BGR:
             return img

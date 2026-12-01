@@ -141,6 +141,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Annotation equality now compares base class fields for subclasses that
   override `__eq__`, including `Mask` vs `RleMask` and two `RleMask`s
   (<https://github.com/cvat-ai/datumaro/issues/133>)
+- Image decoding with the OpenCV backend failed with
+  `'NoneType' object has no attribute 'astype'` on undecodable data,
+  which crashed YOLO imports instead of reporting the problem image
+  (<https://github.com/cvat-ai/cvat/issues/9632>)
 
 ### Security
 - TBD

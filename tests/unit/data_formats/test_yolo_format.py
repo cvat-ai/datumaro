@@ -1,4 +1,4 @@
-# Copyright (C) 2024 CVAT.ai Corporation
+# Copyright (C) 2024-2026 CVAT.ai Corporation
 #
 # SPDX-License-Identifier: MIT
 
@@ -1703,6 +1703,15 @@ class YoloExtractorTest:
     def test_can_report_missing_image_info(self, test_dir):
         self._prepare_dataset(test_dir)
         os.remove(osp.join(test_dir, self._get_image_dir(), "a.jpg"))
+
+        with pytest.raises(DatasetImportError, match="Can't find image info"):
+            Dataset.import_from(test_dir, self.IMPORTER.NAME).init_cache()
+
+    @mark_requirement(Requirements.DATUM_ERROR_REPORTING)
+    def test_can_report_undecodable_image(self, test_dir):
+        self._prepare_dataset(test_dir)
+        with open(osp.join(test_dir, self._get_image_dir(), "a.jpg"), "wb") as f:
+            f.write(b"not an image")
 
         with pytest.raises(DatasetImportError, match="Can't find image info"):
             Dataset.import_from(test_dir, self.IMPORTER.NAME).init_cache()

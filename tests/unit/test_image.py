@@ -1,4 +1,5 @@
 # Copyright (C) 2019-2024 Intel Corporation
+# Copyright (C) 2026 CVAT.ai Corporation
 #
 # SPDX-License-Identifier: MIT
 
@@ -11,6 +12,7 @@ import PIL
 import pytest
 
 import datumaro.util.image as image_module
+from datumaro.components.media import Image
 
 from ..requirements import Requirements, mark_requirement
 
@@ -156,3 +158,27 @@ class ImageDecodeTest:
                 img_decoded[:, :, :3] = img_decoded[:, :, 2::-1]  # to bgr
 
             assert np.allclose(original_image, img_decoded)
+
+    @pytest.mark.parametrize("image_backend", image_module.ImageBackend)
+    @pytest.mark.parametrize("image_color_channel", image_module.ImageColorChannel)
+    def test_decode_image_reports_undecodable_data(
+        self,
+        image_backend: image_module.ImageBackend,
+        image_color_channel: image_module.ImageColorChannel,
+    ):
+        with image_module.decode_image_context(image_backend, image_color_channel):
+            with pytest.raises(PIL.UnidentifiedImageError):
+                image_module.decode_image(b"not an image")
+
+    @pytest.mark.parametrize("image_backend", image_module.ImageBackend)
+    def test_image_size_is_unknown_for_undecodable_file(
+        self, image_backend: image_module.ImageBackend, test_dir: str
+    ):
+        image_path = osp.join(test_dir, "image.jpg")
+        with open(image_path, "wb") as f:
+            f.write(b"not an image")
+
+        with image_module.decode_image_context(
+            image_backend, image_module.ImageColorChannel.UNCHANGED
+        ):
+            assert Image.from_file(path=image_path).size is None

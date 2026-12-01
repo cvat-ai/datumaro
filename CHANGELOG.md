@@ -144,7 +144,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Image decoding with the OpenCV backend failed with
   `'NoneType' object has no attribute 'astype'` on undecodable data,
   which crashed YOLO imports instead of reporting the problem image
-  (<https://github.com/cvat-ai/cvat/issues/9632>)
+  (<https://github.com/cvat-ai/datumaro/pull/154>)
 
 ### Security
 - TBD

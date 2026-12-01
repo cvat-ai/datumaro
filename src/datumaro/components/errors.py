@@ -324,6 +324,10 @@ class MediaShapeError(DatumaroError):
     pass
 
 
+class ImageDecodeError(DatumaroError):
+    pass
+
+
 class DatasetInfosRedefinedError(DatasetError):
     def __str__(self):
         return "Infos can only be set once for a dataset"

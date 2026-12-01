@@ -12,6 +12,7 @@ import PIL
 import pytest
 
 import datumaro.util.image as image_module
+from datumaro.components.errors import ImageDecodeError
 from datumaro.components.media import Image
 
 from ..requirements import Requirements, mark_requirement
@@ -167,7 +168,7 @@ class ImageDecodeTest:
         image_color_channel: image_module.ImageColorChannel,
     ):
         with image_module.decode_image_context(image_backend, image_color_channel):
-            with pytest.raises(PIL.UnidentifiedImageError):
+            with pytest.raises(ImageDecodeError):
                 image_module.decode_image(b"not an image")
 
     @pytest.mark.parametrize("image_backend", image_module.ImageBackend)

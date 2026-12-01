@@ -17,10 +17,9 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable, Dict, Iterable, Iterator, Optional, Tuple, Union
 
 import numpy as np
-from PIL import UnidentifiedImageError
 
 from datumaro.components.crypter import NULL_CRYPTER, Crypter
-from datumaro.components.errors import DatumaroError
+from datumaro.components.errors import DatumaroError, ImageDecodeError
 
 if TYPE_CHECKING:
     try:
@@ -38,8 +37,8 @@ class ImageBackend(Enum):
 IMAGE_BACKEND: ContextVar[ImageBackend] = ContextVar("IMAGE_BACKEND")
 
 # Errors meaning that an image could not be read. Both backends raise
-# UnidentifiedImageError for data they cannot decode, so this is backend-independent.
-_image_loading_errors = (FileNotFoundError, UnidentifiedImageError)
+# ImageDecodeError for data they cannot decode, so this is backend-independent.
+_image_loading_errors = (FileNotFoundError, ImageDecodeError)
 try:
     import cv2
 
@@ -75,9 +74,9 @@ class ImageColorChannel(Enum):
         def imdecode(flags: int) -> np.ndarray:
             img = cv2.imdecode(image_buffer, flags)
             if img is None:
-                # Unlike PIL, OpenCV returns None instead of raising an error
-                # if the data can't be decoded. Raise the same error as PIL does.
-                raise UnidentifiedImageError("cannot identify image data")
+                # OpenCV returns None instead of raising an error
+                # if the data can't be decoded.
+                raise ImageDecodeError("Can't decode image data")
             return img
 
         # OpenCV 4.11 added the new imread flag, so we will use it if available
@@ -103,9 +102,12 @@ class ImageColorChannel(Enum):
 
     def decode_by_pil(self, image_bytes: bytes) -> np.ndarray:
         """Convert image color channel for PIL Image."""
-        from PIL import Image, ImageOps
+        from PIL import Image, ImageOps, UnidentifiedImageError
 
-        img = Image.open(BytesIO(image_bytes))
+        try:
+            img = Image.open(BytesIO(image_bytes))
+        except UnidentifiedImageError as e:
+            raise ImageDecodeError("Can't decode image data") from e
         img = ImageOps.exif_transpose(img)
 
         if self == ImageColorChannel.UNCHANGED:

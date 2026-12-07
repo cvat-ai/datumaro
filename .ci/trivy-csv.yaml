@@ -5,11 +5,10 @@ scan:
   scanners:
     - vuln
     - secret
-  slow: false
 severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
 vulnerability:
   ignore-unfixed: false
 format: template
-template: "@.ci/trivy-csv.tmpl"
+template: "@.ci/trivy-csv.tpl"
 output: trivy-results-full.csv
 debug: true

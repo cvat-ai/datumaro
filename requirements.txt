@@ -1,6 +1,7 @@
 -r requirements-core.txt
 -r requirements-default.txt
 
-# The exact version is inherited from the upstream dependency updates,
-# there is no known incompatibility with other versions
+# <4.11 keeps the API stable after https://github.com/opencv/opencv/pull/25809,
+# https://github.com/cvat-ai/datumaro/pull/84. The exact version is from
+# the upstream dependency updates, https://github.com/cvat-ai/datumaro/pull/80
 opencv-python-headless==4.10.0.84

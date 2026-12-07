@@ -94,10 +94,9 @@ setuptools.setup(
     install_requires=CORE_REQUIREMENTS,
     extras_require={
         "tf": [
-            # 2.20.0 fails on MacOS, https://github.com/tensorflow/tensorflow/issues/98563
-            # 2.21.0 still has the same problem
-            # <2.18 is built against numpy 1.x and fails at runtime with numpy 2
-            "tensorflow>=2.18,!=2.20,!=2.21",
+            # >=2.22: earlier versions either limit numpy to <2.2 (2.19 and older)
+            # or fail on MacOS (2.20 and 2.21, https://github.com/tensorflow/tensorflow/issues/98563)
+            "tensorflow>=2.22",
         ],
         "tfds": [
             # >=4.8.3: earlier versions fail on Windows,
@@ -114,7 +113,7 @@ setuptools.setup(
             # tensorflow-gpu is deprecated and no longer published,
             # GPU support is provided by the main package.
             # The version limits are the same as in the "tf" extra
-            "tensorflow[and-cuda]>=2.18,!=2.20,!=2.21",
+            "tensorflow[and-cuda]>=2.22",
         ],
         "default": DEFAULT_REQUIREMENTS,
     },

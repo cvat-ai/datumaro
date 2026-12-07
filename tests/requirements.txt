@@ -1,6 +1,6 @@
 # testing
-# Version limits below are the minimal tested versions
 pytest>=5.3.5
+# From the upstream dependency updates, https://github.com/cvat-ai/datumaro/pull/77
 pytest-cov>=4.0.0
 pytest-stress
 pytest-html

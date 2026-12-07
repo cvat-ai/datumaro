@@ -95,6 +95,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (<https://github.com/cvat-ai/datumaro/pull/82>)
 - \[CLI\] Import-based commands now show the underlying dataset import failure
   (<https://github.com/cvat-ai/datumaro/issues/89>)
+- The minimum supported NumPy version is 2.2, the maximum is any 2.x.
+  The `tf` and `tf-gpu` extras now require TensorFlow 2.22 or newer,
+  because older versions are incompatible with NumPy 2.2
+  (<https://github.com/cvat-ai/datumaro/pull/156>)
 
 ### Deprecated
 - `--save-images` is replaced with `--save-media` in CLI and converter API

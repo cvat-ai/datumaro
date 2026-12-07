@@ -1,9 +1,6 @@
-# >=2.7.0: minimal tested version, https://github.com/openvinotoolkit/datumaro/pull/464
 # <3: the project functionality uses the `dvc.main` module, which is removed in DVC 3
 dvc>=2.7.0,<3.0.0
-# >=3.1.18: minimal tested version, https://github.com/openvinotoolkit/datumaro/pull/464
-# !=3.1.25: https://github.com/openvinotoolkit/datumaro/issues/612
-GitPython>=3.1.18,!=3.1.25
+GitPython>=3.1.18,!=3.1.25 # https://github.com/openvinotoolkit/datumaro/issues/612
 
 # Restrict versions of the DVC dependencies, which break DVC 2,
 # https://github.com/treeverse/dvc/pull/10948

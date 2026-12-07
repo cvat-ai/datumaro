@@ -4,8 +4,6 @@
 pre-commit
 
 # linters
-# Version limits below are the minimal tested versions,
-# isort is kept on 5.x to match the pre-commit config
 bandit>=1.7.0
 isort~=5.9
 pylint>=2.7.0

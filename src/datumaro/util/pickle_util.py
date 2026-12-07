@@ -5,15 +5,8 @@
 import pickle  # nosec B403
 
 import numpy
-
-try:
-    # numpy >= 2
-    from numpy._core import multiarray as _np_multiarray
-    from numpy._core import numeric as _np_numeric
-except ImportError:
-    # numpy < 2
-    from numpy.core import multiarray as _np_multiarray
-    from numpy.core import numeric as _np_numeric
+from numpy._core import multiarray as _np_multiarray
+from numpy._core import numeric as _np_numeric
 
 # Pickled data can refer to both the numpy 1 and numpy 2 module names
 _SAFE_NUMPY_MODULES = {

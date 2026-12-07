@@ -119,6 +119,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (<https://github.com/cvat-ai/datumaro/pull/155>)
 - Python 3.10 support. Python 3.11 is now the minimum supported version
   (<https://github.com/cvat-ai/datumaro/pull/156>)
+- Hash key inference (`components.algorithms.hash_key_inference`, with its explorer
+  and hash-based pruning), the `HashKey` and `FeatureVector` annotation types
+  (`AnnotationType.hash_key`, `AnnotationType.feature_vector`), their matchers and mergers,
+  and the `save_hashkey_meta` exporter option. Dataset imports no longer read
+  `hash_key_meta/hash_keys.json`. The `scikit-learn` dependency, used only by pruning
+  (<https://github.com/cvat-ai/datumaro/pull/158>)
+- Media encryption (`components.crypter`, the `crypter` parameters of the media classes
+  and of the image loading and saving functions) and the `cryptography` dependency
+  (<https://github.com/cvat-ai/datumaro/pull/158>)
+- Noisy label detection (`components.algorithms.noisy_label_detection`)
+  (<https://github.com/cvat-ai/datumaro/pull/158>)
 
 ### Fixed
 - Collision between parents and names in LabelCategories

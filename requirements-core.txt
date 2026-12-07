@@ -49,11 +49,6 @@ requests
 # From the upstream dependency updates, https://github.com/cvat-ai/datumaro/pull/77
 pandas>=1.4.0
 
-# Encryption
-# The version used when the dependency was added in the upstream,
-# https://github.com/open-edge-platform/datumaro/pull/828
-cryptography>= 38.03
-
 # apache arrow
 pyarrow
 
@@ -62,9 +57,6 @@ protobuf
 
 # Comparator
 tabulate
-
-# prune
-scikit-learn
 
 # Stream JSON parser
 json-stream

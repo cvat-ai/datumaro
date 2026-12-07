@@ -33,8 +33,6 @@ __all__ = [
     "CaptionsMatcher",
     "Cuboid3dMatcher",
     "ImageAnnotationMatcher",
-    "HashKeyMatcher",
-    "FeatureVectorMatcher",
     "Cuboid2DMatcher",
 ]
 
@@ -348,18 +346,6 @@ class Cuboid3dMatcher(ShapeMatcher):
 
 @attrs
 class ImageAnnotationMatcher(AnnotationMatcher):
-    def match_annotations(self, sources: List[List[Annotation]]) -> List[List[Annotation]]:
-        raise NotImplementedError()
-
-
-@attrs
-class HashKeyMatcher(AnnotationMatcher):
-    def match_annotations(self, sources: List[List[Annotation]]) -> List[List[Annotation]]:
-        raise NotImplementedError()
-
-
-@attrs
-class FeatureVectorMatcher(AnnotationMatcher):
     def match_annotations(self, sources: List[List[Annotation]]) -> List[List[Annotation]]:
         raise NotImplementedError()
 

@@ -98,12 +98,11 @@ setuptools.setup(
         "tf": [
             # >=2.22: earlier versions either limit numpy to <2.2 (2.19 and older)
             # or fail on MacOS (2.20 and 2.21, https://github.com/tensorflow/tensorflow/issues/98563)
-            "tensorflow>=2.22",
+            "tensorflow>=2.22,<3",
         ],
         "tfds": [
             # >=4.8.3: earlier versions fail on Windows,
             # https://github.com/tensorflow/datasets/issues/3709, and miss the "dill" dependency
-            # <5: allow the next major version only after checking it
             "tensorflow-datasets>=4.8.3,<5",
             # tensorflow-datasets depends on tensorflow-metadata without version limits.
             # Old releases are incompatible with the current tensorflow-datasets and protobuf,
@@ -114,8 +113,10 @@ setuptools.setup(
         "tf-gpu": [
             # tensorflow-gpu is deprecated and no longer published,
             # GPU support is provided by the main package.
+            # https://pypi.org/project/tensorflow-gpu/
             # The version limits are the same as in the "tf" extra
-            "tensorflow[and-cuda]>=2.22",
+            # https://www.tensorflow.org/install/pip
+            "tensorflow[and-cuda]>=2.22,<3",
         ],
         "default": DEFAULT_REQUIREMENTS,
     },

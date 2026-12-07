@@ -9,6 +9,8 @@ from numpy._core import multiarray as _np_multiarray
 from numpy._core import numeric as _np_numeric
 
 # Pickled data can refer to both the numpy 1 and numpy 2 module names
+# Old pickle-related subset should be stable:
+# https://github.com/numpy/numpy/issues/24844#issuecomment-1764803277
 _SAFE_NUMPY_MODULES = {
     "numpy": numpy,
     "numpy.core.multiarray": _np_multiarray,

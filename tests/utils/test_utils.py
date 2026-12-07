@@ -12,10 +12,9 @@ import warnings
 from copy import copy
 from enum import Enum, auto
 from glob import glob
-from typing import Any, Callable, Collection, List, Optional, Union
+from typing import Any, Callable, Collection, List, Literal, Optional, Union
 
 import pytest
-from typing_extensions import Literal
 
 from datumaro.components.annotation import Annotation, AnnotationType, Points
 from datumaro.components.dataset import Dataset, IDataset, StreamDataset

@@ -7,7 +7,7 @@ weight: 1
 
 ### Dependencies
 
-- Python (3.7+)
+- Python (3.11+)
 - Optional: TensorFlow, PyTorch, MxNet, Caffe, Git
 
 ### Installation steps

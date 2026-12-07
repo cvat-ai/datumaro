@@ -19,13 +19,12 @@ from typing import (
     List,
     NoReturn,
     Optional,
+    Protocol,
     Sequence,
     TextIO,
     Tuple,
     Union,
 )
-
-from typing_extensions import Protocol
 
 
 class FormatDetectionConfidence(IntEnum):

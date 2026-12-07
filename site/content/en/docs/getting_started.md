@@ -12,7 +12,7 @@ To read about the design concept and features of Datumaro, go to the [design sec
 
 ### Dependencies
 
-- Python (3.7+)
+- Python (3.11+)
 - Optional: TensorFlow, PyTorch, MxNet, Caffe, Git
 
 Optionally, create a virtual environment:

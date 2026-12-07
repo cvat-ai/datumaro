@@ -29,8 +29,6 @@ jobs:
       matrix:
         os: ['macos-14', 'ubuntu-24.04', 'windows-2022']
         include:
-          - python-version: "3.10"
-            tox-env-py: "310"
           - python-version: "3.11"
             tox-env-py: "311"
           - python-version: "3.12"

@@ -113,6 +113,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (<https://github.com/cvat-ai/datumaro/pull/155>)
 - Usage telemetry (`openvino-telemetry`)
   (<https://github.com/cvat-ai/datumaro/pull/155>)
+- Python 3.10 support. Python 3.11 is now the minimum supported version
+  (<https://github.com/cvat-ai/datumaro/pull/PRNUM1>)
 
 ### Fixed
 - Collision between parents and names in LabelCategories
@@ -151,6 +153,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   which crashed dataset imports instead of reporting the problem image.
   Both image backends now raise `ImageDecodeError` for such data
   (<https://github.com/cvat-ai/datumaro/pull/154>)
+- The `tf-gpu` extra could not be installed, because the `tensorflow-gpu`
+  package is no longer published. It now installs `tensorflow[and-cuda]`
+  (<https://github.com/cvat-ai/datumaro/pull/PRNUM1>)
 
 ### Security
 - TBD

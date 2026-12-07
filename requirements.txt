@@ -1,4 +1,6 @@
 -r requirements-core.txt
 -r requirements-default.txt
 
+# The exact version is inherited from the upstream dependency updates,
+# there is no known incompatibility with other versions
 opencv-python-headless==4.10.0.84

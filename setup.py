@@ -7,7 +7,6 @@
 import os
 import os.path as osp
 import re
-from distutils.util import strtobool
 
 import setuptools
 from pybind11.setup_helpers import Pybind11Extension, build_ext
@@ -33,6 +32,15 @@ def find_version(project_dir=None):
 
     version = version_text[match.start(1) : match.end(1)]
     return version
+
+
+def strtobool(value: str) -> bool:
+    value = value.lower()
+    if value in ("y", "yes", "t", "true", "on", "1"):
+        return True
+    elif value in ("n", "no", "f", "false", "off", "0"):
+        return False
+    raise ValueError(f"Invalid truth value {value!r}")
 
 
 CORE_REQUIREMENTS_FILE = "requirements-core.txt"
@@ -77,28 +85,36 @@ setuptools.setup(
     packages=setuptools.find_packages(where="src", include=["datumaro*"]),
     classifiers=[
         "Programming Language :: Python :: 3",
+        "Programming Language :: Python :: 3.11",
+        "Programming Language :: Python :: 3.12",
         "License :: OSI Approved :: MIT License",
         "Operating System :: OS Independent",
     ],
-    python_requires=">=3.10",
+    python_requires=">=3.11",
     install_requires=CORE_REQUIREMENTS,
     extras_require={
         "tf": [
             # 2.20.0 fails on MacOS, https://github.com/tensorflow/tensorflow/issues/98563
-            # 2.21.0 fails on MacOS 14 and python 3.10
+            # 2.21.0 still has the same problem
             # <2.18 is built against numpy 1.x and fails at runtime with numpy 2
             "tensorflow>=2.18,!=2.20,!=2.21",
         ],
         "tfds": [
+            # >=4.8.3: earlier versions fail on Windows,
+            # https://github.com/tensorflow/datasets/issues/3709, and miss the "dill" dependency
+            # <5: allow the next major version only after checking it
             "tensorflow-datasets>=4.8.3,<5",
-            # tensorflow-datasets depends on tensorflow-metadata.
-            # tensorflow-metadata 1.17+ requires protobuf>=6.
-            # tensorflow (<2.20) requires protobuf<6,
-            # so there is a conflict. Cap to the last protobuf-5-compatible release.
-            "tensorflow-metadata<1.17",
+            # tensorflow-datasets depends on tensorflow-metadata without version limits.
+            # Old releases are incompatible with the current tensorflow-datasets and protobuf,
+            # but the resolver can pick them when the latest ones conflict with
+            # the installed tensorflow version.
+            "tensorflow-metadata>=1.13",
         ],
         "tf-gpu": [
-            "tensorflow-gpu!=2.20.0",
+            # tensorflow-gpu is deprecated and no longer published,
+            # GPU support is provided by the main package.
+            # The version limits are the same as in the "tf" extra
+            "tensorflow[and-cuda]>=2.18,!=2.20,!=2.21",
         ],
         "default": DEFAULT_REQUIREMENTS,
     },

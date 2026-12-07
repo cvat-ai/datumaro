@@ -4,9 +4,7 @@
 
 import os.path as osp
 
-import scipy
 import scipy.io as spio
-from packaging.version import Version
 
 from datumaro.components.annotation import Bbox, LabelCategories, Points, PointsCategories
 from datumaro.components.dataset_base import AnnotationType, DatasetItem, SubsetBase
@@ -17,10 +15,7 @@ from datumaro.util.os_util import safe_join
 
 from .format import MPII_POINTS_JOINTS, MPII_POINTS_LABELS
 
-if Version(scipy.__version__) >= Version("1.8.0rc1"):
-    mat_type = spio.matlab.mat_struct
-else:
-    mat_type = spio.matlab.mio5_params.mat_struct
+mat_type = spio.matlab.mat_struct
 
 
 class MpiiBase(SubsetBase):

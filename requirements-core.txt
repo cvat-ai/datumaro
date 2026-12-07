@@ -1,24 +1,46 @@
+# The `attrs` namespace package (`import attrs`) is available since 21.3.0
 attrs>=21.3.0
+# Minimal tested version, https://github.com/openvinotoolkit/datumaro/pull/464
 defusedxml>=0.7.0
+# Minimal tested version, https://github.com/openvinotoolkit/datumaro/pull/712
 h5py>=2.10.0
+# Minimal tested version, https://github.com/openvinotoolkit/datumaro/pull/1259
 imagesize>=1.4.1
+# >=5.2.0: minimal tested version
+# <7: allow the next major version only after checking it,
+# 6.x is allowed for the security fix in 6.1, https://github.com/cvat-ai/datumaro/pull/137
 lxml<7,>=5.2.0
+# Minimal tested version, https://github.com/openvinotoolkit/datumaro/pull/308
 matplotlib>=3.3.1
+# Minimal tested version, https://github.com/openvinotoolkit/datumaro/pull/749
 networkx>=2.6
+# Minimal tested version, https://github.com/openvinotoolkit/datumaro/pull/628
 nibabel>=3.2.1
-numpy<2.3,>=1.22.2
+# >=1.26: the first version with Python 3.12 wheels, required by pandas 3 and tensorflow 2.18+
+# <2.6: the latest tested version is 2.5. New major releases remove deprecated APIs,
+# check the "Expired deprecations" section of the release notes before raising the limit
+numpy<2.6,>=1.26
+# The exact version is inherited from the upstream dependency updates,
+# there is no known incompatibility with other versions
 orjson==3.11.7
+# >=10.3.0: fixes a security issue in the previous versions, GHSA-44wm-f244-xhp3
 Pillow>=10.3.0
+# Minimal tested version, https://github.com/openvinotoolkit/datumaro/pull/238
 ruamel.yaml>=0.17.0
+# Minimal tested version, https://github.com/openvinotoolkit/datumaro/pull/807
 shapely>=1.7
-typing_extensions>=3.7.4.3
 tqdm
 
+# Earlier versions have bugs requiring workarounds,
+# https://github.com/openvinotoolkit/datumaro/pull/449
 pycocotools>=2.0.4
 
+# The exact version is inherited from the upstream dependency updates,
+# there is no known incompatibility with other versions
 PyYAML==6.0.2
 
-# 2.3 has an unlisted dependency on PyTorch, which we don't need
+# >=1.8: minimal tested version
+# !=2.3: has an unlisted dependency on PyTorch, which we don't need
 tensorboardX>=1.8,!=2.3
 
 # Builtin plugin dependencies
@@ -30,9 +52,11 @@ scipy
 requests
 
 # Sampler
+# Minimal tested version, https://github.com/openvinotoolkit/datumaro/pull/1478
 pandas>=1.4.0
 
 # Encryption
+# Minimal tested version, https://github.com/openvinotoolkit/datumaro/pull/828
 cryptography>= 38.03
 
 # apache arrow
@@ -51,6 +75,8 @@ scikit-learn
 json-stream
 
 # Stream JSON dumper
+# The exact version is the one used in the performance measurements,
+# https://github.com/cvat-ai/datumaro/pull/94
 python-rapidjson==1.20
 
 # TabularValidator

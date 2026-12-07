@@ -4,10 +4,9 @@
 # SPDX-License-Identifier: MIT
 
 from itertools import groupby
-from typing import Callable, Dict, Iterable, Optional, Sequence, Tuple, Union
+from typing import Callable, Dict, Iterable, Literal, Optional, Sequence, Tuple, Union
 
 import numpy as np
-from typing_extensions import Literal
 
 from datumaro.components.annotation import (
     Annotation,

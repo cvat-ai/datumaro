@@ -77,14 +77,7 @@ from datumaro.components.launcher import Launcher
 from datumaro.components.media_manager import MediaManager
 from datumaro.util import find, parse_json_file, parse_str_enum_value
 from datumaro.util.log_utils import catch_logs, logging_disabled
-from datumaro.util.os_util import (
-    copytree,
-    generate_next_name,
-    is_subpath,
-    make_file_name,
-    rmfile,
-    rmtree,
-)
+from datumaro.util.os_util import generate_next_name, is_subpath, make_file_name, rmfile, rmtree
 from datumaro.util.scope import on_error_do, scope_add, scoped
 
 
@@ -1621,11 +1614,15 @@ class Project:
 
         old_plugins_dir = osp.join(old_aux_dir, "plugins")
         if osp.isdir(old_plugins_dir):
-            copytree(old_plugins_dir, osp.join(new_project._aux_dir, ProjectLayout.plugins_dir))
+            shutil.copytree(
+                old_plugins_dir, osp.join(new_project._aux_dir, ProjectLayout.plugins_dir)
+            )
 
         old_models_dir = osp.join(old_aux_dir, "models")
         if osp.isdir(old_models_dir):
-            copytree(old_models_dir, osp.join(new_project._aux_dir, ProjectLayout.models_dir))
+            shutil.copytree(
+                old_models_dir, osp.join(new_project._aux_dir, ProjectLayout.models_dir)
+            )
 
         new_project.env.load_plugins(osp.join(new_project._aux_dir, ProjectLayout.plugins_dir))
 
@@ -2043,7 +2040,7 @@ class Project:
         log.debug(f"Copying from '{url}' to '{data_dir}'")
 
         if osp.isdir(url):
-            copytree(url, data_dir)
+            shutil.copytree(url, data_dir)
         elif osp.isfile(url):
             os.makedirs(data_dir, exist_ok=True)
             shutil.copy(url, data_dir)
@@ -2431,7 +2428,7 @@ class Project:
         head = self._git.commit(message)
 
         rev_dir = self.cache_path(head)
-        copytree(wtree_dir, rev_dir)
+        shutil.copytree(wtree_dir, rev_dir)
         for p in extra_files:
             if osp.isfile(p):
                 dst_path = osp.join(rev_dir, osp.relpath(p, self._root_dir))

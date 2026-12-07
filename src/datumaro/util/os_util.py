@@ -7,7 +7,6 @@ import importlib
 import os
 import os.path as osp
 import re
-import shutil
 import subprocess  # nosec B404
 import sys
 import unicodedata
@@ -112,11 +111,6 @@ def find_files(
                 continue
 
             yield osp.join(d, filename)
-
-
-def copytree(src, dst):
-    # Kept for backward compatibility, prefer shutil.copytree()
-    shutil.copytree(src, dst)
 
 
 @contextmanager

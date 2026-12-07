@@ -86,7 +86,8 @@ setuptools.setup(
         "tf": [
             # 2.20.0 fails on MacOS, https://github.com/tensorflow/tensorflow/issues/98563
             # 2.21.0 fails on MacOS 14 and python 3.10
-            "tensorflow!=2.20,!=2.21",
+            # <2.18 is built against numpy 1.x and fails at runtime with numpy 2
+            "tensorflow>=2.18,!=2.20,!=2.21",
         ],
         "tfds": [
             "tensorflow-datasets>=4.8.3,<5",

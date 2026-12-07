@@ -34,16 +34,9 @@ import cv2
 import numpy as np
 
 from datumaro.components.crypter import NULL_CRYPTER, Crypter
-from datumaro.components.errors import DatumaroError, MediaShapeError
+from datumaro.components.errors import DatumaroError, ImageDecodeError, MediaShapeError
 from datumaro.util.definitions import BboxIntCoords
-from datumaro.util.image import (
-    _image_loading_errors,
-    copyto_image,
-    decode_image,
-    lazy_image,
-    load_image,
-    save_image,
-)
+from datumaro.util.image import copyto_image, decode_image, lazy_image, load_image, save_image
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -299,7 +292,7 @@ class Image(MediaElement[np.ndarray]):
         if self._size is None:
             try:
                 data = self.data
-            except _image_loading_errors:
+            except (FileNotFoundError, ImageDecodeError):
                 return None
             if data is not None:
                 self._size = tuple(map(int, data.shape[:2]))

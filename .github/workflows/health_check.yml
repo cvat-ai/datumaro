@@ -27,10 +27,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ['macos-14', 'ubuntu-24.04', 'windows-2022']
+        os: ['macos-15', 'ubuntu-24.04', 'windows-2022']
         include:
-          - python-version: "3.10"
-            tox-env-py: "310"
           - python-version: "3.11"
             tox-env-py: "311"
           - python-version: "3.12"
@@ -39,7 +37,7 @@ jobs:
             tox-env-os: "lin"
           - os: "windows-2022"
             tox-env-os: "win"
-          - os: "macos-14"
+          - os: "macos-15"
             tox-env-os: "mac"
     name: health check (${{ matrix.os }}, Python ${{ matrix.python-version }})
     runs-on: ${{ matrix.os }}

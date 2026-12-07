@@ -1,21 +1,37 @@
 attrs>=21.3.0
 defusedxml>=0.7.0
 h5py>=2.10.0
+# The version used when the dependency was added in the upstream,
+# https://github.com/open-edge-platform/datumaro/pull/1259
 imagesize>=1.4.1
+# >=5.2.0: from the upstream dependency updates, https://github.com/cvat-ai/datumaro/pull/77
+# <7: a new major version must be checked before it is allowed,
+# 6.x was checked in https://github.com/cvat-ai/datumaro/pull/137
 lxml<7,>=5.2.0
 matplotlib>=3.3.1
+# From the upstream dependency updates, https://github.com/cvat-ai/datumaro/pull/77
 networkx>=2.6
 nibabel>=3.2.1
-numpy<2.3,>=1.22.2
+# >=2.2: the same minimum as in the upstream. This also requires tensorflow>=2.22,
+# because older tensorflow versions limit numpy to <2.2.
+# <3: a new major version must be checked before it is allowed
+numpy<3,>=2.2
+# The exact version is from the upstream dependency updates,
+# https://github.com/cvat-ai/datumaro/pull/77, https://github.com/cvat-ai/datumaro/pull/134
 orjson==3.11.7
+# Earlier versions have a security issue, GHSA-44wm-f244-xhp3,
+# https://github.com/open-edge-platform/datumaro/pull/1495
 Pillow>=10.3.0
 ruamel.yaml>=0.17.0
+# The version used when the dependency was added in the upstream,
+# https://github.com/open-edge-platform/datumaro/pull/807
 shapely>=1.7
-typing_extensions>=3.7.4.3
 tqdm
 
 pycocotools>=2.0.4
 
+# The exact version is from the upstream dependency updates,
+# https://github.com/cvat-ai/datumaro/pull/77
 PyYAML==6.0.2
 
 # 2.3 has an unlisted dependency on PyTorch, which we don't need
@@ -30,9 +46,12 @@ scipy
 requests
 
 # Sampler
+# From the upstream dependency updates, https://github.com/cvat-ai/datumaro/pull/77
 pandas>=1.4.0
 
 # Encryption
+# The version used when the dependency was added in the upstream,
+# https://github.com/open-edge-platform/datumaro/pull/828
 cryptography>= 38.03
 
 # apache arrow
@@ -51,6 +70,8 @@ scikit-learn
 json-stream
 
 # Stream JSON dumper
+# The exact version is the one used in the performance measurements,
+# https://github.com/cvat-ai/datumaro/pull/94
 python-rapidjson==1.20
 
 # TabularValidator

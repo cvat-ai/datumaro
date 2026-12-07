@@ -7,7 +7,6 @@ import importlib
 import os
 import os.path as osp
 import re
-import shutil
 import subprocess  # nosec B404
 import sys
 import unicodedata
@@ -112,59 +111,6 @@ def find_files(
                 continue
 
             yield osp.join(d, filename)
-
-
-def copytree(src, dst):
-    # Serves as a replacement for shutil.copytree().
-    #
-    # Shutil works very slow pre 3.8
-    # https://docs.python.org/3/library/shutil.html#platform-dependent-efficient-copy-operations
-    # https://bugs.python.org/issue33671
-
-    if sys.version_info >= (3, 8):
-        shutil.copytree(src, dst)
-        return
-
-    assert src and dst
-    src = osp.abspath(src)
-    dst = osp.abspath(dst)
-
-    if not osp.isdir(src):
-        raise FileNotFoundError("Source directory '%s' doesn't exist" % src)
-
-    if osp.isdir(dst):
-        raise FileExistsError("Destination directory '%s' already exists" % dst)
-
-    dst_basedir = osp.dirname(dst)
-    if dst_basedir:
-        os.makedirs(dst_basedir, exist_ok=True)
-
-    try:
-        if sys.platform == "windows":
-            # Ignore
-            #   B603: subprocess_without_shell_equals_true
-            #   B607: start_process_with_partial_path
-            # In this case we control what is called and command arguments
-            # PATH overriding is considered low risk
-            subprocess.check_output(  # nosec B603, B607
-                ["xcopy", src, dst, "/s", "/e", "/q", "/y", "/i"],
-                stderr=subprocess.STDOUT,
-                universal_newlines=True,
-            )
-        elif sys.platform == "linux":
-            # As above
-            subprocess.check_output(  # nosec B603, B607
-                ["cp", "-r", "--", src, dst],
-                stderr=subprocess.STDOUT,
-                universal_newlines=True,
-            )
-        else:
-            shutil.copytree(src, dst)
-    except subprocess.CalledProcessError as e:
-        raise Exception(
-            "Failed to copy data. The command '%s' "
-            "has failed with the following output: '%s'" % (e.cmd, e.stdout)
-        ) from e
 
 
 @contextmanager

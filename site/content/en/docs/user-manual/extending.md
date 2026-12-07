@@ -32,7 +32,7 @@ pip install tensorflow
 ```
 or
 ``` bash
-pip install tensorflow-gpu
+pip install 'tensorflow[and-cuda]'
 ```
 or
 ``` bash

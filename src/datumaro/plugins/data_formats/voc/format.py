@@ -6,7 +6,6 @@
 from __future__ import annotations
 
 import os.path as osp
-import sys
 from collections import OrderedDict
 from enum import Enum, auto
 from itertools import chain
@@ -136,13 +135,7 @@ class VocLabelInfo:
     actions: Set[str] = field(factory=set, converter=set)
 
 
-if sys.version_info < (3, 9):
-    _voc_label_map_base = OrderedDict
-else:
-    _voc_label_map_base = OrderedDict[str, VocLabelInfo]
-
-
-class VocLabelMap(_voc_label_map_base):
+class VocLabelMap(OrderedDict[str, VocLabelInfo]):
     """
     Provides VOC-specific info about labels.
     A mapping of type: str -> VocLabelInfo

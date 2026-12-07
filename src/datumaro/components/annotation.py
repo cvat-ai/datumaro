@@ -16,6 +16,7 @@ from typing import (
     Iterable,
     Iterator,
     List,
+    Literal,
     Optional,
     Sequence,
     Set,
@@ -30,7 +31,6 @@ import cv2
 import numpy as np
 import shapely.geometry as sg
 from attr import asdict, attrs, field
-from typing_extensions import Literal
 
 from datumaro.components.media import Image
 from datumaro.util.attrs_util import default_if_none, not_empty

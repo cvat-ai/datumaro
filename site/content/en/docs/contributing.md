@@ -14,7 +14,7 @@ weight: 50
 
 ### Prerequisites
 
-- Python (3.7+)
+- Python (3.11+)
 
 ``` bash
 git clone https://github.com/cvat-ai/datumaro

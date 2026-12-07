@@ -80,7 +80,7 @@ CVAT annotations                             ---> Publication, statistics etc.
 - Dataset comparison
 - Dataset statistics (image mean and std, annotation statistics)
 - Model integration
-  - Inference (OpenVINO, Caffe, PyTorch, TensorFlow, MxNet, etc.)
+  - Inference with custom model launchers
   - Explainable AI ([RISE algorithm](https://arxiv.org/abs/1806.07421))
     - RISE for classification
     - RISE for object detection

@@ -85,7 +85,7 @@ datum explain -t image.png -m mymodel \
 > all the `Bbox`es for detection models.
 > You can find examples of the expected model outputs in [`tests/test_RISE.py`](https://github.com/cvat-ai/datumaro/tree/develop/tests/test_RISE.py)
 
-For OpenVINO models the output processing script would look like this:
+For models with an interpretation script, the output processing script would look like this:
 
 Classification scenario:
 

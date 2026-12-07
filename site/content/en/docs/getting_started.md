@@ -13,7 +13,7 @@ To read about the design concept and features of Datumaro, go to the [design sec
 ### Dependencies
 
 - Python (3.7+)
-- Optional: OpenVINO, TensorFlow, PyTorch, MxNet, Caffe, Accuracy Checker, Git
+- Optional: TensorFlow, PyTorch, MxNet, Caffe, Git
 
 Optionally, create a virtual environment:
 
@@ -129,15 +129,13 @@ dataset.export('dst/dir', 'coco', save_images=True)
                 --output-format coco -- --segmentation-mode masks
   ```
 
-- Apply an OpenVINO detection model to some COCO-like dataset,
-  then compare annotations with ground truth and visualize in TensorBoard:
+- Apply a detection model to some COCO-like dataset,
+  then compare annotations with ground truth and visualize in TensorBoard.
+  The model is executed by a launcher from a custom plugin:
   ```bash
   datum create
   datum import --format coco <path/to/coco>
-  # create model results interpretation script
-  datum model add -n mymodel openvino \
-    --weights model.bin --description model.xml \
-    --interpretation-script parse_results.py
+  datum model add -n mymodel -l <launcher_name> -- <launcher_args>
   datum model run --model -n mymodel --output-dir mymodel_inference/
   datum diff mymodel_inference/ --format tensorboard --output-dir diff
   ```

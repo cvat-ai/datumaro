@@ -55,9 +55,6 @@ protobuf
 # Comparator
 tabulate
 
-# prune
-scikit-learn
-
 # Stream JSON parser
 json-stream
 

@@ -18,7 +18,7 @@ until the fork is synchronized with the upstream.
   and hash-based pruning), the `HashKey` and `FeatureVector` annotation types
   (`AnnotationType.hash_key`, `AnnotationType.feature_vector`), their matchers and mergers,
   and the `save_hashkey_meta` exporter option. Dataset imports no longer read
-  `hash_key_meta/hash_keys.json`
+  `hash_key_meta/hash_keys.json`. The `scikit-learn` dependency, used only by pruning
   (<https://github.com/cvat-ai/datumaro/pull/158>)
 - Media encryption (`components.crypter`, the `crypter` parameters of the media classes
   and of the image loading and saving functions) and the `cryptography` dependency

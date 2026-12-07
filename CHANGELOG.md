@@ -13,6 +13,19 @@ until the fork is synchronized with the upstream.
 - Skip area calculation when selecting the leader of a single-annotation group
   (<https://github.com/cvat-ai/datumaro/issues/110>)
 
+### Removed
+- Hash key inference (`components.algorithms.hash_key_inference`, with its explorer
+  and hash-based pruning), the `HashKey` and `FeatureVector` annotation types
+  (`AnnotationType.hash_key`, `AnnotationType.feature_vector`), their matchers and mergers,
+  and the `save_hashkey_meta` exporter option. Dataset imports no longer read
+  `hash_key_meta/hash_keys.json`
+  (<https://github.com/cvat-ai/datumaro/pull/158>)
+- Media encryption (`components.crypter`, the `crypter` parameters of the media classes
+  and of the image loading and saving functions) and the `cryptography` dependency
+  (<https://github.com/cvat-ai/datumaro/pull/158>)
+- Noisy label detection (`components.algorithms.noisy_label_detection`)
+  (<https://github.com/cvat-ai/datumaro/pull/158>)
+
 ## 11/12/2026 - Release v0.3.0.1
 ### Added
 - Support for custom media types, new `PointCloud` media type,

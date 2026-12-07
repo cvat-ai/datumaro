@@ -22,8 +22,6 @@ from datumaro.components.annotations.merger import (
     Cuboid2DMerger,
     Cuboid3dMerger,
     EllipseMerger,
-    FeatureVectorMerger,
-    HashKeyMerger,
     ImageAnnotationMerger,
     LabelMerger,
     LineMerger,
@@ -450,10 +448,6 @@ class IntersectMerge(Merger):
                 return _make(ImageAnnotationMerger, **kwargs)
             elif t is AnnotationType.ellipse:
                 return _make(EllipseMerger, **kwargs)
-            elif t is AnnotationType.hash_key:
-                return _make(HashKeyMerger, **kwargs)
-            elif t is AnnotationType.feature_vector:
-                return _make(FeatureVectorMerger, **kwargs)
             elif t is AnnotationType.tabular:
                 return _make(TabularMerger, **kwargs)
             elif t is AnnotationType.rotated_bbox:

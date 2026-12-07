@@ -12,9 +12,7 @@ from typing import Callable, NoReturn, Optional, Tuple, TypeVar, Union
 import attr
 from attrs import define, field
 
-from datumaro.components.annotation import HashKey
 from datumaro.components.cli_plugin import CliPlugin
-from datumaro.components.crypter import NULL_CRYPTER, Crypter
 from datumaro.components.dataset_base import DatasetItem, IDataset
 from datumaro.components.errors import (
     AnnotationExportError,
@@ -24,7 +22,7 @@ from datumaro.components.errors import (
 )
 from datumaro.components.media import Image, PointCloud, Video, VideoFrame
 from datumaro.components.progress_reporting import NullProgressReporter, ProgressReporter
-from datumaro.util.meta_file_util import save_hashkey_file, save_meta_file
+from datumaro.util.meta_file_util import save_meta_file
 from datumaro.util.os_util import rmtree, safe_join
 from datumaro.util.scope import on_error_do, scoped
 
@@ -154,8 +152,6 @@ class Exporter(CliPlugin):
 
     def apply(self):
         """Execute the data-format conversion"""
-        if self._save_hashkey_meta:
-            self._save_hashkey_file(self._save_dir)
         return self._apply_impl()
 
     def _apply_impl(self):
@@ -170,7 +166,6 @@ class Exporter(CliPlugin):
         image_ext: Optional[str] = None,
         default_image_ext: Optional[str] = None,
         save_dataset_meta: bool = False,
-        save_hashkey_meta: bool = False,
         stream: bool = False,
         ctx: Optional[ExportContext] = None,
     ):
@@ -185,7 +180,6 @@ class Exporter(CliPlugin):
         self._save_dir = save_dir
 
         self._save_dataset_meta = save_dataset_meta
-        self._save_hashkey_meta = save_hashkey_meta
 
         # TODO: refactor this variable.
         # Can be used by a subclass to store the current patch info
@@ -233,7 +227,6 @@ class Exporter(CliPlugin):
         name=None,
         subdir=None,
         basedir=None,
-        crypter: Crypter = NULL_CRYPTER,
     ):
         assert not (
             (subdir or name or basedir) and path
@@ -247,7 +240,7 @@ class Exporter(CliPlugin):
         path = path or safe_join(basedir, self._make_image_filename(item, name=name, subdir=subdir))
         path = osp.abspath(path)
 
-        item.media.save(path, crypter=crypter)
+        item.media.save(path)
 
     def _save_point_cloud(self, item=None, path=None, *, name=None, subdir=None, basedir=None):
         assert not (
@@ -263,21 +256,10 @@ class Exporter(CliPlugin):
         path = osp.abspath(path)
 
         os.makedirs(osp.dirname(path), exist_ok=True)
-        item.media.save(path, crypter=NULL_CRYPTER)
+        item.media.save(path)
 
     def _save_meta_file(self, path):
         save_meta_file(path, self._extractor.categories())
-
-    def _save_hashkey_file(self, path):
-        save_hashkey_file(path, self._extractor)
-
-    def _check_hash_key_existence(self, item):
-        if self._save_hashkey_meta:
-            return
-        for annotation in item.annotations:
-            if isinstance(annotation, HashKey):
-                self._save_hashkey_meta = True
-                return
 
     @property
     def can_stream(self) -> bool:
@@ -299,7 +281,6 @@ class ExportContextComponent:
         images_dir: str,
         pcd_dir: str,
         video_dir: str,
-        crypter: Crypter = NULL_CRYPTER,
         image_ext: Optional[str] = None,
         default_image_ext: Optional[str] = None,
         source_path: Optional[str] = None,
@@ -309,7 +290,6 @@ class ExportContextComponent:
         self._images_dir = images_dir
         self._pcd_dir = pcd_dir
         self._video_dir = video_dir
-        self._crypter = crypter
         self._image_ext = image_ext
         self._default_image_ext = default_image_ext
         self._source_path = source_path
@@ -357,7 +337,6 @@ class ExportContextComponent:
         self,
         item: DatasetItem,
         *,
-        encryption: bool = False,
         basedir: Optional[str] = None,
         subdir: Optional[str] = None,
         fname: Optional[str] = None,
@@ -373,7 +352,7 @@ class ExportContextComponent:
         path = osp.abspath(path)
 
         os.makedirs(osp.dirname(path), exist_ok=True)
-        item.media.save(path, crypter=self._crypter if encryption else NULL_CRYPTER)
+        item.media.save(path)
 
     def save_point_cloud(
         self,
@@ -403,7 +382,7 @@ class ExportContextComponent:
             basedir = safe_join(basedir, subdir) if subdir is not None else basedir
             return {"fp": safe_join(basedir, self.make_pcd_extra_image_filename(item, i, image))}
 
-        item.media.save(path, helper, crypter=NULL_CRYPTER)
+        item.media.save(path, helper)
 
     def save_video(
         self,
@@ -428,9 +407,9 @@ class ExportContextComponent:
         if not osp.exists(path):
             os.makedirs(osp.dirname(path), exist_ok=True)
             if isinstance(item.media, VideoFrame):
-                item.media.video.save(path, crypter=NULL_CRYPTER)
+                item.media.video.save(path)
             else:  # Video
-                item.media.save(path, crypter=NULL_CRYPTER)
+                item.media.save(path)
 
     @property
     def images_dir(self) -> str:
@@ -447,10 +426,6 @@ class ExportContextComponent:
     @property
     def save_media(self) -> bool:
         return self._save_media
-
-    @property
-    def crypter(self) -> Crypter:
-        return self._crypter
 
     @property
     def source_path(self) -> str:

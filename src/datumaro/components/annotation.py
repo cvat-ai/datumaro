@@ -50,8 +50,6 @@ class AnnotationType(IntEnum):
     super_resolution_annotation = 9
     depth_annotation = 10
     ellipse = 11
-    hash_key = 12
-    feature_vector = 13
     tabular = 14
     rotated_bbox = 15
     cuboid_2d = 16
@@ -287,38 +285,6 @@ class LabelCategories(Categories):
 class Label(Annotation):
     _type = AnnotationType.label
     label: int = field(converter=int)
-
-
-@attrs(slots=True, eq=False, order=False)
-class HashKey(Annotation):
-    _type = AnnotationType.hash_key
-    hash_key: np.ndarray = field(validator=attr.validators.instance_of(np.ndarray))
-
-    @hash_key.validator
-    def _validate(self, attribute, value: np.ndarray):
-        """Check whether value is a 1D Numpy array having 96 np.uint8 values"""
-        if value.ndim != 1 or value.shape[0] != 96 or value.dtype != np.uint8:
-            raise ValueError(value)
-
-    def __eq__(self, other):
-        if not super().__eq__(other):
-            return False
-        if not isinstance(other, __class__):
-            return False
-        return np.array_equal(self.hash_key, other.hash_key)
-
-
-@attrs(eq=False, order=False)
-class FeatureVector(Annotation):
-    _type = AnnotationType.feature_vector
-    vector: np.ndarray = field(validator=attr.validators.instance_of(np.ndarray))
-
-    def __eq__(self, other):
-        if not super().__eq__(other):
-            return False
-        if not isinstance(other, __class__):
-            return False
-        return np.array_equal(self.hash_key, other.hash_key)
 
 
 RgbColor = Tuple[int, int, int]

@@ -24,7 +24,6 @@ from datumaro.components.annotation import (
     Cuboid2D,
     Cuboid3d,
     Ellipse,
-    HashKey,
     Label,
     LabelCategories,
     Mask,
@@ -37,7 +36,6 @@ from datumaro.components.annotation import (
     Shape,
     Skeleton,
 )
-from datumaro.components.crypter import NULL_CRYPTER
 from datumaro.components.dataset_base import DatasetItem
 from datumaro.components.dataset_item_storage import ItemStatus
 from datumaro.components.errors import PathSeparatorInSubsetNameError
@@ -169,9 +167,7 @@ class _SubsetWriter:
 
     @staticmethod
     @contextmanager
-    def context_save_media(
-        item: DatasetItem, context: ExportContextComponent, encryption: bool = False
-    ):
+    def context_save_media(item: DatasetItem, context: ExportContextComponent):
         """Implicitly change the media path and save it if save_media=True.
         When done, revert it's path as before.
 
@@ -179,7 +175,6 @@ class _SubsetWriter:
         ----------
             item: Dataset item to save its media
             context: Context instance to help the media export
-            encryption: If false, prevent the media from being encrypted
         """
         if item.media is None:
             yield
@@ -217,7 +212,7 @@ class _SubsetWriter:
                 # Temporarily update image path and save it.
                 fname = context.make_image_filename(item, name=str(item.id).replace(os.sep, "_"))
                 subdir = item.subset.replace(os.sep, "_") if item.subset else None
-                context.save_image(item, encryption=encryption, fname=fname, subdir=subdir)
+                context.save_image(item, fname=fname, subdir=subdir)
                 item.media = Image.from_file(path=fname, size=image._size)
 
             yield
@@ -339,8 +334,6 @@ class _SubsetWriter:
                 converted_ann = self._convert_skeleton_object(ann)
             elif isinstance(ann, Ellipse):
                 converted_ann = self._convert_ellipse_object(ann)
-            elif isinstance(ann, HashKey):
-                continue
             elif isinstance(ann, Cuboid2D):
                 converted_ann = self._convert_cuboid_2d_object(ann)
             else:
@@ -555,7 +548,6 @@ class DatumaroExporter(Exporter):
             images_dir=images_dir,
             pcd_dir=pcd_dir,
             video_dir=video_dir,
-            crypter=NULL_CRYPTER,
             image_ext=self._image_ext,
             default_image_ext=self._default_image_ext,
         )
@@ -627,9 +619,6 @@ class DatumaroExporter(Exporter):
                 continue
 
             writer.write(pool)
-
-        if self._save_hashkey_meta:
-            self._save_hashkey_file(self._save_dir)
 
     @classmethod
     def patch(cls, dataset, patch, save_dir, **kwargs):

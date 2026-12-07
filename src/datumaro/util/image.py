@@ -36,9 +36,6 @@ class ImageBackend(Enum):
 
 IMAGE_BACKEND: ContextVar[ImageBackend] = ContextVar("IMAGE_BACKEND")
 
-# Errors meaning that an image could not be read. Both backends raise
-# ImageDecodeError for data they cannot decode, so this is backend-independent.
-_image_loading_errors = (FileNotFoundError, ImageDecodeError)
 try:
     import cv2
 

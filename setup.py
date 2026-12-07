@@ -35,6 +35,8 @@ def find_version(project_dir=None):
 
 
 def strtobool(value: str) -> bool:
+    # a copy of distutils.util.strtobool, removed from the standard library in Python 3.12
+    # https://docs.python.org/3/whatsnew/3.12.html#whatsnew312-removed-distutils
     value = value.lower()
     if value in ("y", "yes", "t", "true", "on", "1"):
         return True

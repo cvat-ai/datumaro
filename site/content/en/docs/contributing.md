@@ -43,8 +43,6 @@ pip install -e /path/to/the/cloned/repo/
 
 These components are only required for plugins and not installed by default:
 
-- OpenVINO
-- Accuracy Checker
 - TensorFlow
 - PyTorch
 - MxNet

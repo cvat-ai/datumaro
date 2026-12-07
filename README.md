@@ -80,7 +80,7 @@ CVAT annotations                             ---> Publication, statistics etc.
 - Dataset comparison
 - Dataset statistics (image mean and std, annotation statistics)
 - Model integration
-  - Inference (OpenVINO, Caffe, PyTorch, TensorFlow, MxNet, etc.)
+  - Inference with custom model launchers
   - Explainable AI ([RISE algorithm](https://arxiv.org/abs/1806.07421))
     - RISE for classification
     - RISE for object detection
@@ -101,11 +101,3 @@ Feel free to
 think something needs to be changed. You are welcome to participate in
 development, instructions are available in our
 [contribution guide](https://cvat-ai.github.io/datumaro/docs/contributing).
-
-## Telemetry data collection note
-
-The [OpenVINO™ telemetry library](https://github.com/cvat-ai/telemetry/)
-is used to collect basic information about Datumaro usage.
-
-To enable/disable telemetry data collection please see the
-[guide](https://cvat-ai.github.io/datumaro/docs/user-manual/how_to_control_tm_data_collection/).

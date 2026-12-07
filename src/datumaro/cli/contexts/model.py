@@ -35,8 +35,8 @@ def build_add_parser(parser_ctor=argparse.ArgumentParser):
         List of builtin launchers: {}|n
         |n
         Examples:|n
-        - Add an OpenVINO model into a project:|n
-        |s|s%(prog)s -l openvino -- -d model.xml -w model.bin -i parse_outs.py
+        - Add a model into a project:|n
+        |s|s%(prog)s -l <launcher_name> -- <launcher_args>
         """.format(
             ", ".join(builtins)
         ),
@@ -71,12 +71,6 @@ def build_add_parser(parser_ctor=argparse.ArgumentParser):
     parser.set_defaults(command=add_command)
 
     return parser
-
-
-def get_add_sensitive_args():
-    return {
-        add_command: ["project_dir", "name", "extra_args"],
-    }
 
 
 @scoped
@@ -155,15 +149,6 @@ def build_remove_parser(parser_ctor=argparse.ArgumentParser):
     return parser
 
 
-def get_remove_sensitive_args():
-    return {
-        remove_command: [
-            "project_dir",
-            "name",
-        ],
-    }
-
-
 @scoped
 def remove_command(args):
     project = scope_add(load_project(args.project_dir))
@@ -220,17 +205,6 @@ def build_run_parser(parser_ctor=argparse.ArgumentParser):
     return parser
 
 
-def get_run_sensitive_args():
-    return {
-        run_command: [
-            "target",
-            "dst_dir",
-            "model_name",
-            "project_dir",
-        ],
-    }
-
-
 @scoped
 def run_command(args):
     dst_dir = args.dst_dir
@@ -274,15 +248,6 @@ def build_info_parser(parser_ctor=argparse.ArgumentParser):
     return parser
 
 
-def get_info_sensitive_args():
-    return {
-        info_command: [
-            "name",
-            "project_dir",
-        ],
-    }
-
-
 @scoped
 def info_command(args):
     project = scope_add(load_project(args.project_dir))
@@ -306,12 +271,3 @@ def build_parser(parser_ctor=argparse.ArgumentParser):
     add_subparser(subparsers, "info", build_info_parser)
 
     return parser
-
-
-def get_sensitive_args():
-    return {
-        **get_add_sensitive_args(),
-        **get_remove_sensitive_args(),
-        **get_run_sensitive_args(),
-        **get_info_sensitive_args(),
-    }

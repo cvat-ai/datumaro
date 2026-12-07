@@ -8,7 +8,7 @@ weight: 1
 ### Dependencies
 
 - Python (3.7+)
-- Optional: OpenVINO, TensorFlow, PyTorch, MxNet, Caffe, Accuracy Checker, Git
+- Optional: TensorFlow, PyTorch, MxNet, Caffe, Git
 
 ### Installation steps
 

@@ -44,12 +44,6 @@ def build_parser(
     return parser
 
 
-def get_sensitive_args():
-    return {
-        describe_downloads_command: ["report-file"],
-    }
-
-
 def describe_downloads_command(args):
     dataset_metas: Dict[str, TfdsDatasetRemoteMetadata] = {}
 

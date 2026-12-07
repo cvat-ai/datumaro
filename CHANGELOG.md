@@ -108,6 +108,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 - `KEEPS_SUBSETS_INTACT` is not used anymore
   (<https://github.com/cvat-ai/datumaro/pull/102>)
+- OpenVINO (`openvino`) and Accuracy Checker (`ac`) model launchers, the OpenVINO model
+  interpreter samples, and the `openvino-dev` dependency
+  (<https://github.com/cvat-ai/datumaro/pull/155>)
+- Usage telemetry (`openvino-telemetry`)
+  (<https://github.com/cvat-ai/datumaro/pull/155>)
 
 ### Fixed
 - Collision between parents and names in LabelCategories

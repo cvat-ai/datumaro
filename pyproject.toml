@@ -107,10 +107,6 @@ exclude = [
     "venv",
 ]
 
-extend-exclude = [
-    "src/datumaro/plugins/openvino_plugin/samples"
-]
-
 # Same as Black.
 line-length = 100
 

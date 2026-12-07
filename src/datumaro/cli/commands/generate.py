@@ -68,10 +68,6 @@ def build_parser(parser_ctor=argparse.ArgumentParser):
     return parser
 
 
-def get_sensitive_args():
-    return {generate_command: ["output_dir", "model_dir"]}
-
-
 def generate_command(args):
     log.info("Generating dataset...")
     output_dir = args.output_dir

@@ -11,9 +11,8 @@ Datumaro can execute deep learning models in various frameworks. Check
 [the plugins section](/docs/user-manual/extending/#builtin-plugins)
 for more info.
 
-Supported frameworks:
-- OpenVINO
-- Custom models via custom `launchers`
+There are no built-in model launchers. Models are executed with
+custom `launchers`, provided by [plugins](/docs/user-manual/extending/#model-launchers).
 
 Models need to be added to the Datumaro project first. It can be done with
 the `datum model add` command.
@@ -37,21 +36,16 @@ Parameters:
 - `<extra args>` - Additional arguments for the model launcher
   (use `-- -h` for help). Must be specified after the main command arguments.
 
-Example: register an OpenVINO model
-
-A model consists of a graph description and weights. There is also a script
-used to convert model outputs to internal data structures.
+Example: register a model
 
 ``` bash
 datum create
-datum model add \
-  -n <model_name> -l openvino -- \
-  -d <path_to_xml> -w <path_to_bin> -i <path_to_interpretation_script>
+datum model add -n <model_name> -l <launcher_name> -- <launcher_args>
 ```
 
-Interpretation script for an OpenVINO detection model (`convert.py`):
-You can find OpenVINO model interpreter samples in
-`datumaro/plugins/openvino/samples` ([instruction](/docs/plugins/openvino_plugin)).
+Launchers derived from `LauncherWithModelInterpreter` use a script
+to convert model outputs to internal data structures.
+An interpretation script for a detection model (`convert.py`):
 
 ``` python
 import datumaro as dm

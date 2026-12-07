@@ -30,8 +30,6 @@ jobs:
       - name: Run Trivy Scan (full, csv)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          # The action installs Trivy by tag. v0.77.0 is commit 4443afacf0ed5869ea54462418ba06d9aaecdc0d
-          version: v0.77.0
           trivy-config: ".ci/trivy-csv.yaml"
           scan-type: 'fs'
           scan-ref: ".ci/"
@@ -39,8 +37,6 @@ jobs:
       - name: Run Trivy Scan (prod, spdx.json)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          # The action installs Trivy by tag. v0.77.0 is commit 4443afacf0ed5869ea54462418ba06d9aaecdc0d
-          version: v0.77.0
           trivy-config: ".ci/trivy-json.yaml"
           scan-type: 'fs'
           scan-ref: ".ci/base"

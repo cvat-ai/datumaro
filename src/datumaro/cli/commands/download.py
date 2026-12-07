@@ -80,12 +80,6 @@ def build_parser(parser_ctor=argparse.ArgumentParser):
     return parser
 
 
-def get_sensitive_args():
-    return {
-        download_command: ["dst_dir", "extra_args"],
-    }
-
-
 def download_command(args):
     env = Environment()
 

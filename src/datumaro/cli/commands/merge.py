@@ -157,12 +157,6 @@ def build_parser(parser_ctor=argparse.ArgumentParser):
     return parser
 
 
-def get_sensitive_args():
-    return {
-        merge_command: ["targets", "project_dir", "dst_dir", "groups"],
-    }
-
-
 @scoped
 def merge_command(args):
     # Workaround. Required positionals consume positionals from the end

@@ -74,12 +74,6 @@ def build_split_video_parser(parser_ctor=argparse.ArgumentParser):
     return parser
 
 
-def get_split_video_sensitive_args():
-    return {
-        split_video_command: ["src_path", "dst_dir", "name_pattern"],
-    }
-
-
 def split_video_command(args):
     src_path = osp.abspath(args.src_path)
 
@@ -118,9 +112,3 @@ def build_parser(parser_ctor=argparse.ArgumentParser):
     add_subparser(subparsers, "split_video", build_split_video_parser)
 
     return parser
-
-
-def get_sensitive_args():
-    return {
-        **get_split_video_sensitive_args(),
-    }

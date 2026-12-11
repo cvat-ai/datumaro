@@ -16,9 +16,6 @@ nibabel>=3.2.1
 # because older tensorflow versions limit numpy to <2.2.
 # <3: a new major version must be checked before it is allowed
 numpy<3,>=2.2
-# The exact version is from the upstream dependency updates,
-# https://github.com/cvat-ai/datumaro/pull/77, https://github.com/cvat-ai/datumaro/pull/134
-orjson==3.11.7
 # Earlier versions have a security issue, GHSA-44wm-f244-xhp3,
 # https://github.com/open-edge-platform/datumaro/pull/1495
 Pillow>=10.3.0

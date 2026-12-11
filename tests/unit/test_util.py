@@ -1,9 +1,12 @@
 import os
 import os.path as osp
+import textwrap
 from contextlib import suppress
 from unittest import TestCase, mock
 
-from datumaro.util import is_method_redefined
+import numpy as np
+
+from datumaro.util import dump_json, is_method_redefined, parse_json
 from datumaro.util.os_util import walk
 from datumaro.util.scope import Scope, on_error_do, on_exit_do, scoped
 
@@ -201,3 +204,69 @@ class TestMemberRedefined(TestCase):
         obj = self.Base()
         with mock.patch.object(obj, "method"):
             self.assertTrue(is_method_redefined("method", self.Base, obj))
+
+
+class TestJson(TestCase):
+    @mark_requirement(Requirements.DATUM_GENERAL_REQ)
+    def test_can_dump_compact(self):
+        self.assertEqual(
+            b'{"b":[1,{"c":null}],"a":"\xd1\x8f"}',
+            dump_json({"b": [1, {"c": None}], "a": "я"}),
+        )
+
+    @mark_requirement(Requirements.DATUM_GENERAL_REQ)
+    def test_can_dump_with_options(self):
+        self.assertEqual(
+            textwrap.dedent(
+                """\
+                {
+                  "a": [
+                    1
+                  ],
+                  "b": 2
+                }
+                """,
+            ).encode("utf-8"),
+            dump_json({"b": 2, "a": [1]}, sort_keys=True, indent=True, append_newline=True),
+        )
+
+    @mark_requirement(Requirements.DATUM_GENERAL_REQ)
+    def test_can_dump_numpy(self):
+        data = {
+            "f64": np.float64(0.1),
+            "f32": np.float32(0.1),
+            "f16": np.float16(0.1),
+            "i64": np.int64(-5),
+            "u8": np.uint8(200),
+            "bool": np.bool_(True),
+            "arr_f32": np.array([[0.1, 2], [3, 4.5]], dtype=np.float32),
+            "arr_f64": np.array([0.1, 0.2]),
+            "arr_i32": np.array([1, 2], dtype=np.int32),
+            "arr_bool": np.array([True, False]),
+        }
+
+        self.assertEqual(
+            b'{"f64":0.1,"f32":0.1,"f16":0.1,"i64":-5,"u8":200,"bool":true,'
+            b'"arr_f32":[[0.1,2.0],[3.0,4.5]],"arr_f64":[0.1,0.2],'
+            b'"arr_i32":[1,2],"arr_bool":[true,false]}',
+            dump_json(data),
+        )
+
+    @mark_requirement(Requirements.DATUM_GENERAL_REQ)
+    def test_cant_dump_numpy_if_disabled(self):
+        for value in [np.array([1, 2]), np.int64(1), np.float32(1)]:
+            with self.subTest(value=value), self.assertRaises(TypeError):
+                dump_json(value, allow_numpy=False)
+
+    @mark_requirement(Requirements.DATUM_GENERAL_REQ)
+    def test_cant_dump_unsupported_numpy_types(self):
+        for value in [np.array(["a"]), np.array([object()]), np.datetime64(1, "D")]:
+            with self.subTest(value=value), self.assertRaises(TypeError):
+                dump_json(value)
+
+    @mark_requirement(Requirements.DATUM_GENERAL_REQ)
+    def test_can_parse(self):
+        expected = {"a": [1, 0.5, None, True], "b": "я"}
+        for data in [dump_json(expected), dump_json(expected).decode()]:
+            with self.subTest(data_type=type(data)):
+                self.assertEqual(expected, parse_json(data))

@@ -164,6 +164,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Security
 - Updated `serde_json` to v1.0.157
   (<https://github.com/cvat-ai/datumaro/pull/160>)
+- Removed the `orjson` dependency, the standard library `json` module is used instead.
+  (<https://github.com/cvat-ai/datumaro/pull/161>)
 
 ## 21/02/2022 - Release v0.3
 ### Added

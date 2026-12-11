@@ -5,7 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+CVAT fork versioning: **all new releases** should use the 0.3.0 prefix (the fork point),
+until the fork is synchronized with the upstream.
+
 ## \[Unreleased\]
+### Added
+- TBD
+
+## 11/12/2026 - Release v0.3.0.1
 ### Added
 - Support for custom media types, new `PointCloud` media type,
   `DatasetItem.media` and `.media_as(type)` members

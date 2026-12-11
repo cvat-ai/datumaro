@@ -77,8 +77,8 @@ ext_modules = [
 setuptools.setup(
     name="datumaro",
     version=find_version("./src"),
-    author="Intel",
-    author_email="emily.chun@intel.com",
+    author="CVAT.ai",
+    author_email="maxim@cvat.ai",
     description="Dataset Management Framework (Datumaro)",
     long_description=long_description,
     long_description_content_type="text/markdown",

@@ -1,5 +1,6 @@
 import os
 import os.path as osp
+import textwrap
 from contextlib import suppress
 from unittest import TestCase, mock
 
@@ -216,7 +217,16 @@ class TestJson(TestCase):
     @mark_requirement(Requirements.DATUM_GENERAL_REQ)
     def test_can_dump_with_options(self):
         self.assertEqual(
-            b'{\n  "a": [\n    1\n  ],\n  "b": 2\n}\n',
+            textwrap.dedent(
+                """\
+                {
+                  "a": [
+                    1
+                  ],
+                  "b": 2
+                }
+                """,
+            ).encode("utf-8"),
             dump_json({"b": 2, "a": [1]}, sort_keys=True, indent=True, append_newline=True),
         )
 

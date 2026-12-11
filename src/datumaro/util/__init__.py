@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: MIT
 import inspect
 import json
+import math
 from functools import wraps
 from inspect import isclass
 from itertools import islice
@@ -160,33 +161,73 @@ def parse_json_file(path: str):
         return parse_json(f.read())
 
 
-def _numpy_float_to_py(value: np.floating) -> float:
-    if value.dtype.itemsize < np.dtype(np.float64).itemsize:
-        # Use the shortest representation of the original precision,
-        # e.g. np.float32(0.1) -> 0.1 instead of 0.10000000149011612
-        return float(str(value))
+class _JsonEncoder(json.JSONEncoder):
+    """
+    Writes NaN and infinite float values as null, and optionally serializes numpy values.
+    """
 
-    return float(value)
+    # The stdlib "allow_nan=True" works differently, and produces invalid JSONs that aren't
+    # compatible with javascript JSON.parse().
 
+    def __init__(self, *, allow_numpy: bool, **kwargs: Any) -> None:
+        super().__init__(allow_nan=False, **kwargs)
+        self._allow_numpy = allow_numpy
 
-def _dump_json_numpy_default(obj: Any) -> Any:
-    if isinstance(obj, np.ndarray):
-        # dtype kinds: "b" - bool, "i" - signed int, "u" - unsigned int, "f" - float
-        # https://numpy.org/doc/stable/reference/generated/numpy.dtype.kind.html
-        if obj.dtype.kind == "f" and obj.dtype.itemsize < np.dtype(np.float64).itemsize:
+    def encode(self, o: Any) -> str:
+        try:
+            return super().encode(o)
+        except ValueError as e:
+            if "Out of range float values are not JSON compliant" not in str(e):
+                raise
+
+            # NaN and infinite values are rare, so they are only looked for
+            # if the first attempt fails, to keep the common case fast.
+            return super().encode(self._replace_nonfinite_floats(o))
+
+    def _replace_nonfinite_floats(self, o: Any) -> Any:
+        if isinstance(o, float):
+            return o if math.isfinite(o) else None
+        elif isinstance(o, dict):
+            return {k: self._replace_nonfinite_floats(v) for k, v in o.items()}
+        elif isinstance(o, (list, tuple)):
+            return [self._replace_nonfinite_floats(v) for v in o]
+        elif self._allow_numpy and isinstance(o, (np.ndarray, np.floating)):
+            return self._replace_nonfinite_floats(self.default(o))
+
+        return o
+
+    def default(self, o: Any) -> Any:
+        if self._allow_numpy:
+            # dtype kinds: "b" - bool, "i" - signed int, "u" - unsigned int, "f" - float
+            # https://numpy.org/doc/stable/reference/generated/numpy.dtype.kind.html
+            if isinstance(o, np.ndarray) and o.dtype.kind == "f":
+                return self._numpy_float_array_to_py(o)
+            elif isinstance(o, np.ndarray) and o.dtype.kind in "biu":
+                return o.tolist()
+            elif isinstance(o, np.floating):
+                return self._numpy_float_to_py(o)
+            elif isinstance(o, (np.integer, np.bool_)):
+                return o.item()
+
+        return super().default(o)
+
+    @staticmethod
+    def _numpy_float_to_py(value: np.floating) -> float:
+        if value.dtype.itemsize < np.dtype(np.float64).itemsize:
+            # Use the shortest representation of the original precision,
+            # e.g. np.float32(0.1) -> 0.1 instead of 0.10000000149011612
+            return float(str(value))
+
+        return float(value)
+
+    @staticmethod
+    def _numpy_float_array_to_py(value: np.ndarray) -> list:
+        if value.dtype.itemsize < np.dtype(np.float64).itemsize:
             # The same as for float scalars: keep the shortest representation
             # of the original precision
-            return obj.astype(str).astype(np.float64).tolist()
-        elif obj.dtype.kind in "biuf":
-            return obj.tolist()
+            value = value.astype(str).astype(np.float64)
 
-    elif isinstance(obj, np.floating):
-        return _numpy_float_to_py(obj)
-
-    elif isinstance(obj, (np.integer, np.bool_)):
-        return obj.item()
-
-    raise TypeError(f"Object of type {type(obj).__name__} is not JSON serializable")
+        return value.tolist()
 
 
 def dump_json(
@@ -200,6 +241,8 @@ def dump_json(
     """
     Serializes data to UTF-8 encoded JSON.
 
+    NaN and infinite float values are serialized as null.
+
     Args:
         sort_keys: Sort dict keys
         allow_numpy: Serialize numpy arrays of numeric and boolean types,
@@ -210,14 +253,13 @@ def dump_json(
     # The parameters are backward-compatible with the orjson library used earlier.
     # The library itself is removed for security reasons.
 
-    output = json.dumps(
-        data,
+    output = _JsonEncoder(
+        allow_numpy=allow_numpy,
         ensure_ascii=False,
         sort_keys=sort_keys,
         indent=2 if indent else None,
         separators=(",", ": ") if indent else (",", ":"),
-        default=_dump_json_numpy_default if allow_numpy else None,
-    )
+    ).encode(data)
 
     if append_newline:
         output += "\n"

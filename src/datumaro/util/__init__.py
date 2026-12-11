@@ -3,13 +3,14 @@
 #
 # SPDX-License-Identifier: MIT
 import inspect
+import json
 from functools import wraps
 from inspect import isclass
 from itertools import islice
 from typing import Any, Callable, Iterable, Tuple, TypeVar, Union
 
 import attrs
-import orjson
+import numpy as np
 
 NOTSET = object()
 
@@ -148,8 +149,8 @@ def optional_arg_decorator(fn):
 
 def parse_json(data: Union[str, bytes]):
     try:
-        return orjson.loads(data)
-    except orjson.JSONDecodeError as e:
+        return json.loads(data)
+    except json.JSONDecodeError as e:
         e.msg += f"\n, error data={data}"
         raise e
 
@@ -157,6 +158,35 @@ def parse_json(data: Union[str, bytes]):
 def parse_json_file(path: str):
     with open(path, "rb") as f:
         return parse_json(f.read())
+
+
+def _numpy_float_to_py(value: np.floating) -> float:
+    if value.dtype.itemsize < np.dtype(np.float64).itemsize:
+        # Use the shortest representation of the original precision,
+        # e.g. np.float32(0.1) -> 0.1 instead of 0.10000000149011612
+        return float(str(value))
+
+    return float(value)
+
+
+def _dump_json_numpy_default(obj: Any) -> Any:
+    if isinstance(obj, np.ndarray):
+        # dtype kinds: "b" - bool, "i" - signed int, "u" - unsigned int, "f" - float
+        # https://numpy.org/doc/stable/reference/generated/numpy.dtype.kind.html
+        if obj.dtype.kind == "f" and obj.dtype.itemsize < np.dtype(np.float64).itemsize:
+            # The same as for float scalars: keep the shortest representation
+            # of the original precision
+            return obj.astype(str).astype(np.float64).tolist()
+        elif obj.dtype.kind in "biuf":
+            return obj.tolist()
+
+    elif isinstance(obj, np.floating):
+        return _numpy_float_to_py(obj)
+
+    elif isinstance(obj, (np.integer, np.bool_)):
+        return obj.item()
+
+    raise TypeError(f"Object of type {type(obj).__name__} is not JSON serializable")
 
 
 def dump_json(
@@ -167,17 +197,32 @@ def dump_json(
     indent: bool = False,
     append_newline: bool = False,
 ) -> bytes:
-    flags = 0
-    if sort_keys:
-        flags |= orjson.OPT_SORT_KEYS
-    if allow_numpy:
-        flags |= orjson.OPT_SERIALIZE_NUMPY
-    if indent:
-        flags |= orjson.OPT_INDENT_2
-    if append_newline:
-        flags |= orjson.OPT_APPEND_NEWLINE
+    """
+    Serializes data to UTF-8 encoded JSON.
 
-    return orjson.dumps(data, option=flags)
+    Args:
+        sort_keys: Sort dict keys
+        allow_numpy: Serialize numpy arrays of numeric and boolean types,
+            and numpy numeric and boolean scalars
+        indent: Pretty-print the output with 2-space indentation
+        append_newline: Append "\\n" to the output
+    """
+    # The parameters are backward-compatible with the orjson library used earlier.
+    # The library itself is removed for security reasons.
+
+    output = json.dumps(
+        data,
+        ensure_ascii=False,
+        sort_keys=sort_keys,
+        indent=2 if indent else None,
+        separators=(",", ": ") if indent else (",", ":"),
+        default=_dump_json_numpy_default if allow_numpy else None,
+    )
+
+    if append_newline:
+        output += "\n"
+
+    return output.encode("utf-8")
 
 
 def dump_json_file(

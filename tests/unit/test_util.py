@@ -1,3 +1,4 @@
+import datetime
 import os
 import os.path as osp
 import textwrap
@@ -232,36 +233,65 @@ class TestJson(TestCase):
 
     @mark_requirement(Requirements.DATUM_GENERAL_REQ)
     def test_can_dump_numpy(self):
-        data = {
-            "f64": np.float64(0.1),
-            "f32": np.float32(0.1),
-            "f16": np.float16(0.1),
-            "i64": np.int64(-5),
-            "u8": np.uint8(200),
-            "bool": np.bool_(True),
-            "arr_f32": np.array([[0.1, 2], [3, 4.5]], dtype=np.float32),
-            "arr_f64": np.array([0.1, 0.2]),
-            "arr_i32": np.array([1, 2], dtype=np.int32),
-            "arr_bool": np.array([True, False]),
-        }
+        for value, expected in [
+            (np.float64(0.1), b"0.1"),
+            (np.float32(0.1), b"0.1"),
+            (np.float16(0.1), b"0.1"),
+            (np.int64(-5), b"-5"),
+            (np.uint8(200), b"200"),
+            (np.bool_(True), b"true"),
+            (np.array([[0.1, 2], [3, 4.5]], dtype=np.float32), b"[[0.1,2.0],[3.0,4.5]]"),
+            (np.array([0.1, 0.2]), b"[0.1,0.2]"),
+            (np.array([1, 2], dtype=np.int32), b"[1,2]"),
+            (np.array([True, False]), b"[true,false]"),
+        ]:
+            with self.subTest(value=value):
+                self.assertEqual(expected, dump_json(value))
 
-        self.assertEqual(
-            b'{"f64":0.1,"f32":0.1,"f16":0.1,"i64":-5,"u8":200,"bool":true,'
-            b'"arr_f32":[[0.1,2.0],[3.0,4.5]],"arr_f64":[0.1,0.2],'
-            b'"arr_i32":[1,2],"arr_bool":[true,false]}',
-            dump_json(data),
-        )
+    @mark_requirement(Requirements.DATUM_GENERAL_REQ)
+    def test_can_dump_nonfinite_floats_as_null(self):
+        for value, expected in [
+            (float("nan"), b"null"),
+            ([float("inf"), -float("inf")], b"[null,null]"),
+            (({"a": float("nan")}, 1.5), b'[{"a":null},1.5]'),
+            (np.float64("nan"), b"null"),
+            (np.float32("inf"), b"null"),
+            (np.array([[0.5, np.nan], [np.inf, 1]], dtype=np.float32), b"[[0.5,null],[null,1.0]]"),
+        ]:
+            with self.subTest(value=value):
+                self.assertEqual(expected, dump_json(value))
+
+    @mark_requirement(Requirements.DATUM_GENERAL_REQ)
+    def test_cant_dump_unsupported_python_types(self):
+        for value in [datetime.datetime(2026, 1, 1), datetime.date(2026, 1, 1), {1}, b"x"]:
+            with (
+                self.subTest(value=value),
+                self.assertRaisesRegex(
+                    TypeError, f"Object of type {type(value).__name__} is not JSON serializable"
+                ),
+            ):
+                dump_json(value)
 
     @mark_requirement(Requirements.DATUM_GENERAL_REQ)
     def test_cant_dump_numpy_if_disabled(self):
         for value in [np.array([1, 2]), np.int64(1), np.float32(1)]:
-            with self.subTest(value=value), self.assertRaises(TypeError):
+            with (
+                self.subTest(value=value),
+                self.assertRaisesRegex(
+                    TypeError, f"Object of type {type(value).__name__} is not JSON serializable"
+                ),
+            ):
                 dump_json(value, allow_numpy=False)
 
     @mark_requirement(Requirements.DATUM_GENERAL_REQ)
     def test_cant_dump_unsupported_numpy_types(self):
         for value in [np.array(["a"]), np.array([object()]), np.datetime64(1, "D")]:
-            with self.subTest(value=value), self.assertRaises(TypeError):
+            with (
+                self.subTest(value=value),
+                self.assertRaisesRegex(
+                    TypeError, f"Object of type {type(value).__name__} is not JSON serializable"
+                ),
+            ):
                 dump_json(value)
 
     @mark_requirement(Requirements.DATUM_GENERAL_REQ)

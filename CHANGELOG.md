@@ -162,7 +162,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (<https://github.com/cvat-ai/datumaro/pull/156>)
 
 ### Security
-- TBD
+- Updated `serde_json` to v1.0.157
+  (<https://github.com/cvat-ai/datumaro/pull/160>)
 
 ## 21/02/2022 - Release v0.3
 ### Added

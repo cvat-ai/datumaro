@@ -35,6 +35,10 @@ def find_instances(instance_anns: Sequence[Annotation]) -> Sequence[Sequence[Ann
 
 
 def find_group_leader(group: Sequence[SpatialAnnotation]) -> SpatialAnnotation:
+    # Computing the area can load a lazy mask.
+    if len(group) == 1:
+        return group[0]
+
     return max(group, key=lambda x: x.get_area())
 
 

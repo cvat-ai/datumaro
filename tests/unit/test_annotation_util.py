@@ -24,6 +24,14 @@ class FindGroupLeaderTest:
         assert find_group_leader([mask]) is mask
 
     @mark_requirement(Requirements.DATUM_GENERAL_REQ)
+    def test_selects_mask_with_largest_area(self):
+        small = Mask(np.array([[1, 0], [0, 1]]))
+        large = Mask(np.array([[1, 1], [1, 1]]))
+
+        assert find_group_leader([small, large]) is large
+        assert find_group_leader([large, small]) is large
+
+    @mark_requirement(Requirements.DATUM_GENERAL_REQ)
     def test_selects_largest_annotation(self):
         small = Bbox(0, 0, 1, 1)
         large = Bbox(0, 0, 2, 2)

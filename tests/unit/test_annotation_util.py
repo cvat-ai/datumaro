@@ -6,9 +6,37 @@ import numpy as np
 import pytest
 
 from datumaro.components.annotation import Bbox, Mask, Polygon
-from datumaro.util.annotation_util import SpatialAnnotation, get_bbox, segment_iou
+from datumaro.util.annotation_util import (
+    SpatialAnnotation,
+    find_group_leader,
+    get_bbox,
+    segment_iou,
+)
 
 from tests.requirements import Requirements, mark_requirement
+
+
+class FindGroupLeaderTest:
+    @mark_requirement(Requirements.DATUM_GENERAL_REQ)
+    def test_single_mask_is_not_loaded(self):
+        mask = Mask(lambda: pytest.fail("Unexpected mask load"))
+
+        assert find_group_leader([mask]) is mask
+
+    @mark_requirement(Requirements.DATUM_GENERAL_REQ)
+    def test_selects_mask_with_largest_area(self):
+        small = Mask(np.array([[1, 0], [0, 1]]))
+        large = Mask(np.array([[1, 1], [1, 1]]))
+
+        assert find_group_leader([small, large]) is large
+        assert find_group_leader([large, small]) is large
+
+    @mark_requirement(Requirements.DATUM_GENERAL_REQ)
+    def test_selects_largest_annotation(self):
+        small = Bbox(0, 0, 1, 1)
+        large = Bbox(0, 0, 2, 2)
+
+        assert find_group_leader([small, large]) is large
 
 
 class SegmentIouTest:

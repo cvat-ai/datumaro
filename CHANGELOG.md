@@ -9,8 +9,9 @@ CVAT fork versioning: **all new releases** should use the 0.3.0 prefix (the fork
 until the fork is synchronized with the upstream.
 
 ## \[Unreleased\]
-### Added
-- TBD
+### Changed
+- Skip area calculation when selecting the leader of a single-annotation group
+  (<https://github.com/cvat-ai/datumaro/issues/110>)
 
 ## 11/12/2026 - Release v0.3.0.1
 ### Added

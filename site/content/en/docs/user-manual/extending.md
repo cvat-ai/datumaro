@@ -36,11 +36,11 @@ pip install 'tensorflow[and-cuda]'
 ```
 or
 ``` bash
-pip install datumaro[tf]
+python -m pip install "datumaro[tf] @ git+https://github.com/cvat-ai/datumaro.git"
 ```
 or
 ``` bash
-pip install datumaro[tf-gpu]
+python -m pip install "datumaro[tf-gpu] @ git+https://github.com/cvat-ai/datumaro.git"
 ```
 
 ### Dataset Formats

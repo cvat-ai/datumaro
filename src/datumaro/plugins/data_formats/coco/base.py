@@ -304,8 +304,9 @@ class _CocoBase(SubsetBase):
 
             def parse_all_anns(image_info, annotations_infos):
                 parsed_annotations = []
+                seen_ids = set()
                 for ann_info in annotations_infos:
-                    self._parse_anns(image_info, ann_info, parsed_annotations)
+                    self._parse_anns(image_info, ann_info, parsed_annotations, seen_ids)
                 return parsed_annotations
 
             item.annotations = partial(parse_all_anns, img_info, ann_infos)
@@ -318,8 +319,18 @@ class _CocoBase(SubsetBase):
 
         self._length = length
 
-    def _parse_anns(self, img_info, ann_info, parsed_annotations: list[Annotation]):
+    def _parse_anns(self, img_info, ann_info, parsed_annotations: list[Annotation], seen_ids):
         try:
+            if self._task is CocoTask.instances:
+                # Instance IDs become group IDs, so duplicates would merge on export.
+                ann_id = self._parse_field(ann_info, "id", int)
+                key = (img_info["id"], ann_id)
+                if key in seen_ids:
+                    raise InvalidAnnotationError(
+                        f"Duplicate annotation id {ann_id} for image {img_info['id']}"
+                    )
+                seen_ids.add(key)
+
             if self._task is not CocoTask.panoptic:
                 self._load_annotations(ann_info, img_info, parsed_annotations=parsed_annotations)
             else:
@@ -350,6 +361,7 @@ class _CocoBase(SubsetBase):
             items[img_id] = item
             img_infos[img_id] = img_info
 
+        seen_ids = set()
         ann_lists = self._parse_field(json_data, "annotations", list)
         for ann_info in pbar.iter(
             _iterate_infos(ann_lists),
@@ -364,7 +376,7 @@ class _CocoBase(SubsetBase):
                 # Retrieve item (DatasetItem) and img_info (Dict) from the integer key dictionary
                 item = items[img_id]
                 img_info = img_infos[img_id]
-                self._parse_anns(img_info, ann_info, item.annotations)
+                self._parse_anns(img_info, ann_info, item.annotations, seen_ids)
                 for ann in item.annotations:
                     self._ann_types.add(ann.type)
             except Exception as e:
@@ -678,8 +690,9 @@ class _CocoBase(SubsetBase):
 
             _, item = parsed
 
+            seen_ids = set()
             for ann_info in ann_infos:
-                self._parse_anns(img_info, ann_info, item.annotations)
+                self._parse_anns(img_info, ann_info, item.annotations, seen_ids)
 
             return item
         else:

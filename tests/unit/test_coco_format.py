@@ -924,6 +924,34 @@ class CocoExtractorTests(TestCase):
     }
 
     @mark_requirement(Requirements.DATUM_ERROR_REPORTING)
+    def test_reports_duplicate_instance_id_in_one_image(self):
+        with TestDir() as test_dir:
+            ann_path = osp.join(test_dir, "instances_train.json")
+            anns = deepcopy(self.ANNOTATION_JSON_TEMPLATE)
+            anns["annotations"].append(dict(anns["annotations"][0], bbox=[6, 2, 3, 1]))
+            dump_json_file(ann_path, anns)
+
+            with self.assertRaises(DatasetImportError) as capture:
+                Dataset.import_from(ann_path, "coco_instances")
+            cause = capture.exception.__cause__.__cause__
+            self.assertIsInstance(cause, InvalidAnnotationError)
+            self.assertIn("Duplicate annotation id", str(cause))
+
+    @mark_requirement(Requirements.DATUM_GENERAL_REQ)
+    def test_instance_ids_are_scoped_to_the_image_for_grouping(self):
+        with TestDir() as test_dir:
+            ann_path = osp.join(test_dir, "instances_train.json")
+            anns = deepcopy(self.ANNOTATION_JSON_TEMPLATE)
+            anns["images"].append(dict(anns["images"][0], id=6, file_name="b.jpg"))
+            anns["annotations"].append(dict(anns["annotations"][0], image_id=6))
+            dump_json_file(ann_path, anns)
+
+            dataset = Dataset.import_from(ann_path, "coco_instances")
+            self.assertCountEqual(
+                [(item.id, len(item.annotations)) for item in dataset], [("a", 1), ("b", 1)]
+            )
+
+    @mark_requirement(Requirements.DATUM_ERROR_REPORTING)
     def test_can_report_unexpected_file(self):
         with TestDir() as test_dir:
             with self.assertRaisesRegex(FileNotFoundError, "JSON file"):

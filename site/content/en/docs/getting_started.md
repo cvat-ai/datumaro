@@ -13,7 +13,7 @@ To read about the design concept and features of Datumaro, go to the [design sec
 ### Dependencies
 
 - Python (3.11+)
-- Optional: TensorFlow, PyTorch, MxNet, Caffe, Git
+- Git, a C++ compiler, and Rust with Cargo
 
 Optionally, create a virtual environment:
 
@@ -23,10 +23,11 @@ python -m virtualenv venv
 . venv/bin/activate
 ```
 
-Install Datumaro package:
+Install CVAT's fork of Datumaro directly from GitHub. The `datumaro` package
+on PyPI comes from a different repository.
 
 ``` bash
-pip install datumaro[default]
+python -m pip install "datumaro[default] @ git+https://github.com/cvat-ai/datumaro.git"
 ```
 
 Read full installation instructions in [the user manual](/docs/user-manual/installation).

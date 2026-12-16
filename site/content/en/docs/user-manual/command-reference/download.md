@@ -16,7 +16,7 @@ Therefore, to use this command you must install TensorFlow & TFDS, which you can
 do as follows:
 
 ```sh
-pip install datumaro[tf,tfds]
+python -m pip install "datumaro[tf,tfds] @ git+https://github.com/cvat-ai/datumaro.git"
 ```
 
 To use a proxy for downloading, configure it with the conventional

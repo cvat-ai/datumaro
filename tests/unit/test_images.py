@@ -6,7 +6,6 @@ from unittest.mock import Mock, patch
 
 import numpy as np
 
-from datumaro.components.crypter import NULL_CRYPTER, Crypter
 from datumaro.components.media import Image, ImageFromBytes
 from datumaro.util.image import (
     ImageBackend,
@@ -176,13 +175,8 @@ class BytesImageTest(TestCase):
             with patch(
                 "datumaro.components.media.decode_image", Mock(wraps=decode_image)
             ) as mock_decode:
-                # Only OpenCV backend implements crypter support, so force it.
-                # https://github.com/cvat-ai/datumaro/issues/92
-                with decode_image_context(
-                    image_backend=ImageBackend.cv2, image_color_channel=ImageColorChannel.UNCHANGED
-                ):
-                    image.save(**kwargs)
-                    assert mock_decode.call_count == expected_call_count
+                image.save(**kwargs)
+                assert mock_decode.call_count == expected_call_count
 
         with TestDir() as test_dir:
             image_np = np.ones([2, 4, 3])
@@ -192,13 +186,12 @@ class BytesImageTest(TestCase):
             assert extensions & implicit_extensions
             assert extensions - implicit_extensions
 
-            for source_ext, save_ext, save_crypter, explicit_ext in itertools.product(
-                extensions, extensions, [NULL_CRYPTER, Crypter(Crypter.gen_key())], [True, False]
+            for source_ext, save_ext, explicit_ext in itertools.product(
+                extensions, extensions, [True, False]
             ):
                 with self.subTest(
                     source_ext=source_ext,
                     save_ext=save_ext,
-                    save_crypter=save_crypter,
                     explicit_ext=explicit_ext,
                 ):
                     image_bytes = encode_image(image_np, source_ext)
@@ -213,7 +206,6 @@ class BytesImageTest(TestCase):
                         img,
                         (0 if knows_current_extension and source_ext == save_ext else 1),
                         fp=osp.join(test_dir, f"name{save_ext}"),
-                        crypter=save_crypter,
                     )
 
                     # test explicit target extension and fp
@@ -222,7 +214,6 @@ class BytesImageTest(TestCase):
                         (0 if knows_current_extension and source_ext == save_ext else 1),
                         fp=BytesIO(),
                         ext=save_ext,
-                        crypter=save_crypter,
                     )
 
                     # test extension not passed
@@ -230,7 +221,6 @@ class BytesImageTest(TestCase):
                         img,
                         (0 if knows_current_extension else 1),
                         fp=BytesIO(),
-                        crypter=save_crypter,
                     )
 
 

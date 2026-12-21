@@ -50,6 +50,7 @@ class AnnotationType(IntEnum):
     super_resolution_annotation = 9
     depth_annotation = 10
     ellipse = 11
+    # 12 and 13 were hash_key and feature_vector, now removed.
     tabular = 14
     rotated_bbox = 15
     cuboid_2d = 16

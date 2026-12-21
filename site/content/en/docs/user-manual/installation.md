@@ -8,7 +8,8 @@ weight: 1
 ### Dependencies
 
 - Python (3.11+)
-- Optional: TensorFlow, PyTorch, MxNet, Caffe, Git
+- [Git](https://git-scm.com/downloads) to fetch the source
+- A C++ compiler and [Rust with Cargo](https://rustup.rs/) to build the native extensions
 
 ### Installation steps
 
@@ -20,14 +21,12 @@ python -m virtualenv venv
 . venv/bin/activate
 ```
 
-Install:
+Install CVAT's fork of Datumaro with the default CLI dependencies.
+Use the repository URL because the `datumaro` package on PyPI comes from
+a different repository and may have different dependencies.
+
 ``` bash
-# From PyPI:
-pip install datumaro[default]
-```
-``` bash
-# From the GitHub repository:
-pip install 'datumaro[default] @ git+https://github.com/cvat-ai/datumaro'
+python -m pip install "datumaro[default] @ git+https://github.com/cvat-ai/datumaro.git"
 ```
 
 Read more about choosing between `datumaro` and `datumaro[default]`
@@ -43,31 +42,22 @@ plugin dependencies in the [plugins](/docs/user-manual/extending) section.
 
 #### Customizing installation
 
-- <a id="core-install"></a>Datumaro has the following installation options:
-  - `pip install datumaro` - for core library functionality
-  - `pip install datumaro[default]` - for normal CLI experience
+<a id="core-install"></a>
+For the core library alone, omit the `default` extra. The extra installs
+dependencies for project management and dataset versioning.
 
-  In restricted installation environments, where some dependencies are
-  not available, or if you need only the core library functionality,
-  you can install Datumaro without extra plugins.
+``` bash
+python -m pip install "datumaro @ git+https://github.com/cvat-ai/datumaro.git"
+```
 
-  The CLI variant (`datumaro[default]`) requires Git to be installed and
-  available to work with Datumaro projects and dataset versioning features.
-  You can find installation instructions for your platform [here](https://git-scm.com/downloads).
+On servers and in containers without graphical libraries, set
+`DATUMARO_HEADLESS=1` before installing to use `opencv-python-headless`
+instead of `opencv-python`. For example, in Bash:
 
-  In some cases, installing just the core library may be not enough,
-  because there can be limited options of installing graphical libraries
-  in the system (various Docker environments, servers etc). You can select
-  between using `opencv-python` and `opencv-python-headless` by setting the
-  `DATUMARO_HEADLESS` environment variable to `0` or `1` before installing
-  the package. It requires installation from sources (using `--no-binary`):
-  ```bash
-  DATUMARO_HEADLESS=1 pip install datumaro --no-binary=datumaro
-  ```
-  This option can't be covered by extras due to Python packaging system
-  limitations.
+```bash
+DATUMARO_HEADLESS=1 python -m pip install "datumaro @ git+https://github.com/cvat-ai/datumaro.git"
+```
 
-- When installing directly from the repository, you can change the
-  installation branch with `...@<branch_name>`. Also use `--force-reinstall`
-  parameter in this case. It can be useful for testing of unreleased
-  versions from GitHub pull requests.
+To test a specific branch or commit, append `@<branch-or-commit>` to the
+Git URL inside the quotes. Use `--force-reinstall` if the same package
+version is already installed.

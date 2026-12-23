@@ -4,6 +4,7 @@ from functools import partial
 from unittest import TestCase
 
 import numpy as np
+from defusedxml import ElementTree
 
 from datumaro.components.annotation import (
     AnnotationType,
@@ -686,6 +687,55 @@ class CvatExporterTest(TestCase):
                 test_dir,
                 target_dataset=target_dataset,
             )
+
+    @mark_requirement(Requirements.DATUM_GENERAL_REQ)
+    def test_can_save_and_load_skeleton_with_special_chars_in_sublabel_names(self):
+        sublabels = ["left eye", "right-eye", "nose.tip", 'a "b" & <c>']
+
+        label_cat = LabelCategories(attributes={"occluded"})
+        label_cat.add("face")
+        for sublabel in sublabels:
+            label_cat.add(sublabel, "face")
+
+        points_cat = PointsCategories()
+        points_cat.add(0, sublabels, [[0, 1], [0, 2]])
+
+        source_dataset = Dataset.from_iterable(
+            [DatasetItem(id=0, attributes={"frame": 0})],
+            categories={AnnotationType.label: label_cat, AnnotationType.points: points_cat},
+        )
+
+        with TestDir() as test_dir:
+            self._test_save_and_load(source_dataset, CvatExporter.convert, test_dir)
+
+    @mark_requirement(Requirements.DATUM_GENERAL_REQ)
+    def test_exported_skeleton_svg_is_well_formed(self):
+        label_cat = LabelCategories()
+        label_cat.add("face")
+        label_cat.add("left eye", "face")
+        label_cat.add('a "b" & <c>', "face")
+
+        points_cat = PointsCategories()
+        points_cat.add(0, ["left eye", 'a "b" & <c>'], [[0, 1]])
+
+        dataset = Dataset.from_iterable(
+            [DatasetItem(id=0)],
+            categories={AnnotationType.label: label_cat, AnnotationType.points: points_cat},
+        )
+
+        with TestDir() as test_dir:
+            dataset.export(test_dir, "cvat")
+
+            annotations = ElementTree.parse(osp.join(test_dir, "default.xml"))
+            svg = ElementTree.fromstring(f"<svg>{annotations.findtext('.//label/svg')}</svg>")
+
+        self.assertEqual(
+            [("1", "2")],
+            [(e.get("data-node-from"), e.get("data-node-to")) for e in svg.iter("line")],
+        )
+        self.assertEqual(
+            ["left eye", 'a "b" & <c>'], [e.get("data-label-name") for e in svg.iter("circle")]
+        )
 
     @mark_requirement(Requirements.DATUM_GENERAL_REQ)
     def test_can_allow_undeclared_attrs(self):

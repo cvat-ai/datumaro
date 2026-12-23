@@ -1,5 +1,5 @@
 # Copyright (C) 2021 Intel Corporation
-# Copyright (C) 2022 CVAT.ai Corporation
+# Copyright (C) 2022-2026 CVAT.ai Corporation
 #
 # SPDX-License-Identifier: MIT
 
@@ -9,7 +9,7 @@ from typing import Optional
 
 from datumaro.components.annotation import AnnotationType, LabelCategories, MaskCategories, RgbColor
 from datumaro.components.dataset_base import CategoriesInfo
-from datumaro.util import find
+from datumaro.util import cast, find
 from datumaro.util.mask_tools import generate_colormap
 
 
@@ -150,14 +150,14 @@ def parse_label_map(path):
             if not line or line and line[0] == "#":
                 continue
 
-            # color, name
-            label_desc = line.strip().split()
+            # color, name. The color is optional, and the name can contain spaces
+            label_desc = line.split(maxsplit=3)
+            color = tuple(cast(c, int) for c in label_desc[:3])
 
-            if 2 < len(label_desc):
+            if len(label_desc) == 4 and None not in color:
                 name = label_desc[3]
-                color = tuple([int(c) for c in label_desc[:-1]])
             else:
-                name = label_desc[0]
+                name = line
                 color = None
 
             if name in label_map:

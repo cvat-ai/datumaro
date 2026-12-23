@@ -1,4 +1,5 @@
 # Copyright (C) 2021 Intel Corporation
+# Copyright (C) 2026 CVAT.ai Corporation
 #
 # SPDX-License-Identifier: MIT
 
@@ -10,6 +11,7 @@ import numpy as np
 from datumaro.components.annotation import Bbox, LabelCategories, Mask
 from datumaro.components.dataset_base import AnnotationType, DatasetItem, SubsetBase
 from datumaro.components.media import Image
+from datumaro.util import cast
 from datumaro.util.image import find_images, load_image
 from datumaro.util.meta_file_util import has_meta_file, parse_meta_file
 
@@ -105,7 +107,7 @@ class _KittiBase(SubsetBase):
                     lines = f.readlines()
 
                 for line_idx, line in enumerate(lines):
-                    line = line.split()
+                    line = self._split_detection_line(line)
                     assert len(line) == 15 or len(line) == 16
 
                     x1, y1 = float(line[4]), float(line[5])
@@ -148,6 +150,17 @@ class _KittiBase(SubsetBase):
             )
 
         return items
+
+    @staticmethod
+    def _split_detection_line(line):
+        # The label name can contain spaces, so the fields are counted from the end of the line:
+        # there are 14 numbers after the name, and an optional score
+        line = line.strip()
+        fields = line.rsplit(maxsplit=15)
+        if len(fields) == 16 and cast(fields[1], float) is None:
+            # There is no score, and a part of the name was taken for a number
+            fields = line.rsplit(maxsplit=14)
+        return fields
 
     @staticmethod
     def _lazy_extract_mask(mask, c):

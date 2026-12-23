@@ -1,4 +1,5 @@
 # Copyright (C) 2020-2021 Intel Corporation
+# Copyright (C) 2026 CVAT.ai Corporation
 #
 # SPDX-License-Identifier: MIT
 
@@ -127,8 +128,13 @@ class WiderFaceBase(SubsetBase):
 
             bbox_lines = lines[line_idx + 2 : line_idx + bbox_count + 2]
             for bbox in bbox_lines:
-                bbox_list = bbox.split()
+                # The label name is the last field, and it can contain spaces
+                bbox_list = bbox.strip().split(maxsplit=4)
                 if 4 <= len(bbox_list):
+                    if label_categories.find(bbox_list[-1])[0] is None:
+                        # There are also attributes between the box and the name
+                        bbox_list = bbox.strip().split(maxsplit=10)
+
                     label = label_categories.find(WiderFacePath.DEFAULT_LABEL)[0]
                     if len(bbox_list) == 5 or len(bbox_list) == 11:
                         label_name = bbox_list[-1]

@@ -1,3 +1,4 @@
+import os
 import os.path as osp
 from collections import OrderedDict
 from functools import partial
@@ -37,6 +38,27 @@ class KittiFormatTest(TestCase):
     @mark_requirement(Requirements.DATUM_280)
     def test_can_write_and_parse_labelmap(self):
         src_label_map = KittiLabelMap
+
+        with TestDir() as test_dir:
+            file_path = osp.join(test_dir, "label_colors.txt")
+
+            write_label_map(file_path, src_label_map)
+            dst_label_map = parse_label_map(file_path)
+
+            self.assertEqual(src_label_map, dst_label_map)
+
+    @mark_requirement(Requirements.DATUM_280)
+    def test_can_write_and_parse_labelmap_with_spaces_in_label_names(self):
+        src_label_map = OrderedDict(
+            [
+                ("background", (0, 0, 0)),
+                ("traffic light", (0, 128, 0)),
+                ("road sign 2", (128, 0, 0)),
+                ("car", None),
+                ("traffic cone", None),
+                ("large road sign 2", None),
+            ]
+        )
 
         with TestDir() as test_dir:
             file_path = osp.join(test_dir, "label_colors.txt")
@@ -1186,6 +1208,120 @@ class KittiExporterTest(TestCase):
                 partial(KittiExporter.convert, save_media=True, tasks=KittiTask.detection),
                 test_dir,
             )
+
+    @mark_requirement(Requirements.DATUM_280)
+    def test_can_save_and_load_segmentation_with_spaces_in_label_names(self):
+        source_dataset = Dataset.from_iterable(
+            [
+                DatasetItem(
+                    id="1",
+                    subset="test",
+                    media=Image.from_numpy(data=np.ones((1, 5, 3))),
+                    annotations=[
+                        Mask(
+                            image=np.array([[1, 0, 0, 1, 1]]),
+                            label=1,
+                            id=1,
+                            attributes={"is_crowd": False},
+                        ),
+                        Mask(
+                            image=np.array([[0, 1, 1, 0, 0]]),
+                            label=2,
+                            id=2,
+                            attributes={"is_crowd": False},
+                        ),
+                    ],
+                ),
+            ],
+            categories=make_kitti_categories(
+                OrderedDict(
+                    [
+                        ("background", (0, 0, 0)),
+                        ("traffic light", (0, 128, 0)),
+                        ("road sign 2", (128, 0, 0)),
+                    ]
+                )
+            ),
+        )
+
+        for importer in ["kitti", "kitti_segmentation"]:
+            with self.subTest(importer=importer), TestDir() as test_dir:
+                check_save_and_load(
+                    self,
+                    source_dataset,
+                    partial(KittiExporter.convert, save_media=True, tasks=KittiTask.segmentation),
+                    test_dir,
+                    importer=importer,
+                )
+
+    @mark_requirement(Requirements.DATUM_280)
+    def test_can_save_and_load_detection_with_spaces_in_label_names(self):
+        source_dataset = Dataset.from_iterable(
+            [
+                DatasetItem(
+                    id="1",
+                    subset="test",
+                    media=Image.from_numpy(data=np.ones((10, 10, 3))),
+                    annotations=[
+                        Bbox(
+                            i,
+                            1,
+                            2,
+                            3,
+                            label=i,
+                            id=i,
+                            attributes={"truncated": False, "occluded": True, "score": 0.5},
+                        )
+                        for i in range(3)
+                    ],
+                ),
+            ],
+            categories=["car", "traffic light", "road sign 2"],
+        )
+
+        for importer in ["kitti", "kitti_detection"]:
+            with self.subTest(importer=importer), TestDir() as test_dir:
+                check_save_and_load(
+                    self,
+                    source_dataset,
+                    partial(KittiExporter.convert, save_media=True, tasks=KittiTask.detection),
+                    test_dir,
+                    importer=importer,
+                )
+
+    @mark_requirement(Requirements.DATUM_280)
+    def test_can_import_detection_with_spaces_in_label_names_and_no_score(self):
+        numbers = "0.00 1 -1.57 1.0 2.0 4.0 6.0 1.5 1.6 3.7 2.8 1.6 8.4 -1.56"
+
+        with TestDir() as test_dir:
+            labels_dir = osp.join(test_dir, "test", KittiPath.LABELS_DIR)
+            os.makedirs(labels_dir)
+            with open(osp.join(labels_dir, "1.txt"), "w", encoding="utf-8") as f:
+                f.write(f"Car {numbers}\n")
+                f.write(f"traffic light {numbers}\n")
+                f.write(f"large road sign {numbers} 0.5\n")
+
+            attributes = {"truncated": False, "occluded": True}
+            expected_dataset = Dataset.from_iterable(
+                [
+                    DatasetItem(
+                        id="1",
+                        subset="test",
+                        annotations=[
+                            Bbox(1, 2, 3, 4, label=0, id=0, attributes=attributes),
+                            Bbox(1, 2, 3, 4, label=1, id=1, attributes=attributes),
+                            Bbox(
+                                1, 2, 3, 4, label=2, id=2, attributes={**attributes, "score": 0.5}
+                            ),
+                        ],
+                    ),
+                ],
+                categories=["Car", "traffic light", "large road sign"],
+            )
+
+            parsed_dataset = Dataset.import_from(test_dir, "kitti_detection")
+
+            compare_datasets(self, expected_dataset, parsed_dataset)
 
     @mark_requirement(Requirements.DATUM_280)
     def test_can_save_detection_with_meta_file(self):

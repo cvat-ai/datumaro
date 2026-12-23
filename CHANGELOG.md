@@ -26,6 +26,10 @@ until the fork is synchronized with the upstream.
 - Noisy label detection (`components.algorithms.noisy_label_detection`)
   (<https://github.com/cvat-ai/datumaro/pull/158>)
 
+### Fixed
+- Malformed skeleton SVG in CVAT export, and import of CVAT skeletons with spaces
+  or punctuation in sublabel names
+
 ## 11/12/2026 - Release v0.3.0.1
 ### Added
 - Support for custom media types, new `PointCloud` media type,

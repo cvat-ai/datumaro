@@ -7,6 +7,9 @@ import os.path as osp
 import re
 from collections import OrderedDict
 
+# Disable B406: import_xml_sax - the library is used for unescaping strings
+from xml.sax.saxutils import unescape  # nosec
+
 from defusedxml import ElementTree
 
 from datumaro.components.annotation import (
@@ -388,7 +391,10 @@ class CvatBase(SubsetBase):
             if info[1]:
                 labels_from = [int(l) - 1 for l in re.findall(r'data-node-from="(\d+)"', info[1])]
                 labels_to = [int(l) - 1 for l in re.findall(r'data-node-to="(\d+)"', info[1])]
-                sublabels = re.findall(r'data-label-name="(\w+)"', info[1])
+                sublabels = [
+                    unescape(name, {"&quot;": '"'})
+                    for name in re.findall(r'data-label-name="([^"]+)"', info[1])
+                ]
                 joints = zip(labels_from, labels_to)
 
                 points_cat.add(label_id, sublabels, joints)

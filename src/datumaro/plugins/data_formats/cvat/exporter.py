@@ -10,7 +10,7 @@ from collections import OrderedDict
 from itertools import chain
 
 # Disable B406: import_xml_sax - the library is used for writing
-from xml.sax.saxutils import XMLGenerator  # nosec
+from xml.sax.saxutils import XMLGenerator, escape  # nosec
 
 from datumaro.components.annotation import AnnotationType, LabelCategories, PointsCategories
 from datumaro.components.dataset_base import DatasetItem
@@ -277,11 +277,12 @@ class _SubsetWriter:
                 label["svg"] = ""
                 for label_from, label_to in points_cat.items[l_id].joints:
                     label["svg"] += (
-                        f'<line x1="0" y1="0" x2="0" y2="0"data-type="edge" '
+                        f'<line x1="0" y1="0" x2="0" y2="0" data-type="edge" '
                         f'data-node-from="{label_from + 1}" '
                         f'stroke-width="0.5" data-node-to="{label_to + 1}"></line>'
                     )
                 for i, sublabel in enumerate(points_cat.items[l_id].labels):
+                    sublabel = escape(sublabel, {'"': "&quot;"})
                     label["svg"] += (
                         f'<circle r="1.5" stroke="black" fill="#b3b3b3" cx="0" cy="0" '
                         f'stroke-width="0.1" data-type="element node" data-element-id="{i + 1}" '

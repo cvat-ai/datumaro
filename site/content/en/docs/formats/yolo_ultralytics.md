@@ -157,6 +157,9 @@ A polygon can have three or more points:
 ...
 ```
 
+The format allows only one polygon per object. On export, polygons with the same group and label
+are joined into one. Overlapping parts are merged, and separate parts get zero-width connections.
+
 For **Pose** it contains bounding boxes and then description of points in one of two forms.
 - If the second number in kpt_shape field is 2,
   then the line contains two values for every point - `x`, `y`.

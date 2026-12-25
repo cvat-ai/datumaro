@@ -13,7 +13,12 @@ from functools import cached_property
 from itertools import cycle
 from typing import Dict, Iterable, List, Optional
 
+import numpy as np
 import yaml
+from scipy.spatial import cKDTree
+from shapely.geometry import Polygon as ShapelyPolygon
+from shapely.ops import unary_union
+from shapely.validation import make_valid
 
 from datumaro.components.annotation import (
     Annotation,
@@ -73,6 +78,35 @@ def bbox_annotation_as_polygon(bbox: Bbox) -> List[float]:
             for coordinate in rotate_point(x, y)
         ]
     return points
+
+
+def _join_polygons(polygons: List[List[float]]) -> List[float]:
+    """
+    Joins the parts of an object into a single outline. Overlapping parts are merged first,
+    because an area covered twice by an outline is treated as a hole. Then, each remaining
+    ring is attached to the ones before it by going to its closest vertex and back,
+    so the connection has no area.
+    """
+    parts = [np.reshape(polygon, (-1, 2)) for polygon in polygons]
+    union = unary_union([make_valid(ShapelyPolygon(part)) for part in parts])
+    rings = [
+        np.array(ring.coords)[:-1]
+        for shape in getattr(union, "geoms", [union])
+        if isinstance(shape, ShapelyPolygon)
+        for ring in (shape.exterior, *shape.interiors)
+    ]
+
+    # there are no rings if none of the parts has an area
+    outline, *rings = rings or parts
+    for part in rings:
+        distances, outline_indices = cKDTree(outline).query(part)
+        part_index = distances.argmin()
+        outline_index = outline_indices[part_index]
+        part = np.roll(part, -part_index, axis=0)
+        outline = np.concatenate(
+            [outline[: outline_index + 1], part, part[:1], outline[outline_index:]]
+        )
+    return outline.flatten().tolist()
 
 
 def _resolve_subsets(initial_subsets: Dict[str, IDataset]) -> Dict[str, Iterable]:
@@ -391,6 +425,24 @@ class YoloUltralyticsDetectionExporter(YoloExporter):
 
 
 class YoloUltralyticsSegmentationExporter(YoloUltralyticsDetectionExporter):
+    def _export_item_annotation(self, item: DatasetItem, subset_dir: str) -> None:
+        # The format has 1 polygon per object, so the parts of a grouped object must be joined
+        objects = defaultdict(list)
+        for index, anno in enumerate(item.annotations):
+            if isinstance(anno, Polygon):
+                key = (anno.group, anno.label) if anno.group else index
+                objects[key].append(anno)
+
+        annotations = [
+            (
+                parts[0].wrap(points=_join_polygons([part.points for part in parts]))
+                if len(parts) > 1
+                else parts[0]
+            )
+            for parts in objects.values()
+        ]
+        super()._export_item_annotation(item.wrap(annotations=annotations), subset_dir)
+
     def _make_annotation_line(self, width: int, height: int, anno: Annotation) -> Optional[str]:
         if anno.label is None or not isinstance(anno, Polygon):
             return

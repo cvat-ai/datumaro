@@ -13,6 +13,7 @@ import pytest
 import yaml
 from PIL import ExifTags
 from PIL import Image as PILImage
+from PIL import ImageDraw
 
 from datumaro.components.annotation import (
     AnnotationType,
@@ -685,6 +686,83 @@ class YoloUltralyticsSegmentationExporterTest(YoloUltralyticsDetectionExporterTe
     @mark_requirement(Requirements.DATUM_ERROR_REPORTING)
     def test_export_rotated_bbox(self, test_dir):
         pass
+
+    def test_exports_grouped_polygons_as_one_object(self, test_dir):
+        # two squares, 10 px apart
+        left = [10, 10, 20, 10, 20, 20, 10, 20]
+        right = [30, 10, 40, 10, 40, 20, 30, 20]
+        annotations = [
+            Polygon(points, label=label, group=group, attributes={"track_id": track_id})
+            for track_id, (points, label, group) in enumerate(
+                [
+                    (left, 0, 1),
+                    (left, 1, 1),  # same group, but another label
+                    (left, 0, 0),  # not grouped
+                    (right, 0, 0),
+                    (left, 0, 2),  # another group
+                    (right, 0, 1),  # the other part of the first one
+                ]
+            )
+        ]
+        source_dataset = Dataset.from_iterable(
+            [
+                DatasetItem(
+                    id="a",
+                    subset="train",
+                    media=Image.from_numpy(data=np.ones((50, 50, 3))),
+                    annotations=annotations,
+                )
+            ],
+            categories=["label_0", "label_1"],
+        )
+
+        self.CONVERTER.convert(source_dataset, test_dir, write_track_id=True)
+
+        with open(osp.join(test_dir, "labels", "train", "a.txt"), "r") as f:
+            lines = [line.split() for line in f]
+        assert [(line[0], line[-1]) for line in lines] == [
+            ("0", "0"),
+            ("1", "1"),
+            ("0", "2"),
+            ("0", "3"),
+            ("0", "4"),
+        ]
+        assert [len(line) - 2 for line in lines[1:]] == [8] * 4
+
+        outline = np.array(lines[0][1:-1], dtype=float).reshape(-1, 2) * 50
+        mask = PILImage.new("L", (50, 50))
+        ImageDraw.Draw(mask).polygon([tuple(p) for p in outline.round()], fill=1)
+        # both parts are inside, the gap between them is not
+        assert [mask.getpixel((x, 15)) for x in (15, 25, 35)] == [1, 0, 1]
+
+    def test_exports_overlapping_grouped_polygons_without_losing_area(self, test_dir):
+        # 4 overlapping bars around an empty square
+        bars = [(10, 10, 40, 20), (10, 30, 40, 40), (10, 10, 20, 40), (30, 10, 40, 40)]
+        source_dataset = Dataset.from_iterable(
+            [
+                DatasetItem(
+                    id="a",
+                    subset="train",
+                    media=Image.from_numpy(data=np.ones((50, 50, 3))),
+                    annotations=[
+                        Polygon([x1, y1, x2, y1, x2, y2, x1, y2], label=0, group=1)
+                        for x1, y1, x2, y2 in bars
+                    ],
+                )
+            ],
+            categories=["label_0"],
+        )
+
+        self.CONVERTER.convert(source_dataset, test_dir)
+
+        with open(osp.join(test_dir, "labels", "train", "a.txt"), "r") as f:
+            (line,) = f.readlines()
+        outline = np.array(line.split()[1:], dtype=float).reshape(-1, 2) * 50
+        mask = PILImage.new("L", (50, 50))
+        ImageDraw.Draw(mask).polygon([tuple(p) for p in outline.round()], fill=1)
+        # the corners, where the bars overlap, are inside, the square in the middle is not
+        assert [mask.getpixel(p) for p in ((15, 15), (35, 15), (15, 35), (35, 35))] == [1] * 4
+        assert mask.getpixel((25, 25)) == 0
 
 
 class YoloUltralyticsOrientedBoxesExporterTest(

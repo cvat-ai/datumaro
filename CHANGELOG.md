@@ -12,6 +12,8 @@ until the fork is synchronized with the upstream.
 ### Changed
 - Skip area calculation when selecting the leader of a single-annotation group
   (<https://github.com/cvat-ai/datumaro/issues/110>)
+- Export grouped polygons as one object in the Ultralytics YOLO Segmentation format
+  (<https://github.com/cvat-ai/cvat/issues/10182>)
 
 ### Removed
 - Hash key inference (`components.algorithms.hash_key_inference`, with its explorer

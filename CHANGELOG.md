@@ -29,7 +29,7 @@ until the fork is synchronized with the upstream.
 ### Fixed
 - `crop_covered_segments` and COCO export with `--crop-covered` for polygons with
   float coordinates
-  (<https://github.com/cvat-ai/datumaro/pull/XXX>)
+  (<https://github.com/cvat-ai/datumaro/pull/170>)
 
 ## 11/12/2026 - Release v0.3.0.1
 ### Added

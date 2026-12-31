@@ -1144,3 +1144,37 @@ class CropCoveredSegmentsTest:
                 Dataset(actual).init_cache()
 
             assert "completely covered object removed" in str(capture.value)
+
+    @mark_requirement(Requirements.DATUM_GENERAL_REQ)
+    def test_crop_covered_segments_can_crop_polygons_with_float_coordinates(self):
+        def make_dataset(*polygons):
+            return Dataset.from_iterable(
+                [
+                    DatasetItem(
+                        id=1,
+                        media=Image.from_numpy(data=np.zeros((12, 12, 3))),
+                        annotations=[
+                            Polygon(points, z_order=z_order)
+                            for z_order, points in enumerate(polygons)
+                        ],
+                    ),
+                ]
+            )
+
+        covered = [1, 1, 7, 1, 7, 7, 1, 7]
+        covering = [3.5, 3.5, 9.5, 3.5, 9.5, 9.5, 3.5, 9.5]
+        separate = [0.25, 10.5, 3.75, 10.5, 3.75, 11.5, 0.25, 11.5]
+
+        # The same polygon must be cropped the same way, no matter the type of the coordinates
+        expected = transforms.CropCoveredSegments(make_dataset(covered, covering))
+        cropped = [a for a in next(iter(expected)).annotations if a.z_order == 0]
+        assert cropped and all(a.points != covered for a in cropped)
+
+        source_dataset = make_dataset([float(v) for v in covered], covering, separate)
+        actual = next(iter(transforms.CropCoveredSegments(source_dataset))).annotations
+
+        assert actual == [
+            *cropped,
+            Polygon(covering, z_order=1),
+            Polygon(separate, z_order=2),
+        ]

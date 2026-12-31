@@ -1545,6 +1545,41 @@ class CocoExporterTest(TestCase):
             )
 
     @mark_requirement(Requirements.DATUM_GENERAL_REQ)
+    def test_can_crop_covered_segments_with_float_coordinates(self):
+        dataset = Dataset.from_iterable(
+            [
+                DatasetItem(
+                    id=1,
+                    media=Image.from_numpy(data=np.ones((12, 12, 3))),
+                    annotations=[
+                        # The polygons don't intersect, so there is nothing to crop
+                        Polygon(
+                            [0.5, 0.5, 4.5, 0.5, 4.5, 4.5],
+                            label=1,
+                            id=1,
+                            group=1,
+                            attributes={"is_crowd": False},
+                        ),
+                        Polygon(
+                            [6.5, 6.5, 9.5, 6.5, 9.5, 9.5],
+                            label=2,
+                            id=2,
+                            group=2,
+                            attributes={"is_crowd": False},
+                        ),
+                    ],
+                    attributes={"id": 1},
+                ),
+            ],
+            categories=[str(i) for i in range(10)],
+        )
+
+        with TestDir() as test_dir:
+            self._test_save_and_load(
+                dataset, partial(CocoInstancesExporter.convert, crop_covered=True), test_dir
+            )
+
+    @mark_requirement(Requirements.DATUM_GENERAL_REQ)
     def test_can_convert_polygons_to_mask(self):
         """
         <b>Description:</b>

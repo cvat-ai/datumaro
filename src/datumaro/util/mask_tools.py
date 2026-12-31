@@ -378,7 +378,7 @@ def is_polygon_group(obj: Segment) -> bool:
     return (
         isinstance(obj, list)
         and isinstance(obj[0], list)
-        and (len(obj[0]) == 0 or isinstance(obj[0][0], int))
+        and (len(obj[0]) == 0 or isinstance(obj[0][0], (int, float)))
     )
 
 
